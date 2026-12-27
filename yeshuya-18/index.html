@@ -666,6 +666,50 @@
     .down.is-ready{animation:none}
     .emblem::before{animation:none}
   }
+  /* ── final polish: Daniel's autograph + living iridescent title ── */
+  .sign-name{display:inline-block;font-family:"Snell Roundhand","Savoye LET","Segoe Script","Bradley Hand","Brush Script MT",cursive!important;font-weight:500!important;font-size:2.05em!important;line-height:1!important;letter-spacing:0!important;text-transform:none;color:transparent!important;background:linear-gradient(105deg,#ffffff 0%,#8fe1ff 38%,#b9a2ff 78%,#ffc3df 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 16px rgba(100,200,255,.24));transform:rotate(-4deg);transform-origin:100% 80%;padding:0 .08em .06em;opacity:1!important}
+  .letter-body .sign .sign-pre{font-family:var(--sans);font-size:.86em;letter-spacing:-.05em;opacity:.42;color:rgba(235,235,245,.82)}
+  .letter-body .sign .sign-name{margin-left:.12em}
+  .letter-body .sign .sign-date{display:inline-block;margin-top:2px;font-family:var(--sans);font-size:.77em;font-weight:500;letter-spacing:.015em;color:rgba(235,235,245,.5);opacity:1!important}
+  .finale__sign .sign-name{display:block;width:max-content;margin:3px auto 2px;font-size:2.65em!important;transform:rotate(-4deg);filter:drop-shadow(0 0 18px rgba(100,200,255,.32))}
+  .hero h1 .gold{background-size:220% 100%;animation:iridescent 9s ease-in-out infinite alternate}
+  @keyframes iridescent{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+  @media(max-width:560px){
+    .letter-body .sign .sign-name{font-size:2.2em!important}
+    .finale__sign .sign-name{font-size:2.75em!important}
+  }
+  @media(prefers-reduced-motion:reduce){.hero h1 .gold{animation:none;background-position:40% 50%}}
+  /* ── extra life: the birthday-song capsule, glass sheen & floating notes ── */
+  .song-btn{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:7px 13px 7px 11px;border-radius:999px;border:1px solid rgba(255,176,150,.34);background:linear-gradient(135deg,rgba(255,55,95,.28),rgba(255,159,10,.21));color:#fff;font-family:var(--sans);font-weight:650;font-size:11px;letter-spacing:-.003em;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 18px rgba(255,70,95,.14);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);transition:transform .16s var(--out),filter .25s ease,box-shadow .3s ease,background .3s ease}
+  .song-btn:active{transform:scale(.95)}
+  .song-btn.is-playing{background:linear-gradient(135deg,#ff375f,#ff7a45 56%,#ffb43b);border-color:rgba(255,227,190,.55);box-shadow:0 8px 25px rgba(255,80,75,.36),inset 0 1px 0 rgba(255,255,255,.36)}
+  .eq{display:inline-flex;align-items:center;gap:2px;height:14px}
+  .eq i{display:block;width:2px;height:5px;border-radius:2px;background:currentColor;transform-origin:50% 100%;opacity:.85}
+  .eq i:nth-child(2){height:11px}.eq i:nth-child(3){height:8px}.eq i:nth-child(4){height:13px}
+  .song-btn.is-playing .eq i{animation:eqBounce .72s ease-in-out infinite alternate}
+  .song-btn.is-playing .eq i:nth-child(2){animation-delay:-.32s}.song-btn.is-playing .eq i:nth-child(3){animation-delay:-.51s}.song-btn.is-playing .eq i:nth-child(4){animation-delay:-.18s}
+  @keyframes eqBounce{0%{transform:scaleY(.32)}100%{transform:scaleY(1)}}
+  .music-notes{position:fixed;inset:0;z-index:110;pointer-events:none;overflow:hidden}
+  .music-notes span{position:absolute;display:block;color:#ffd479;font-family:var(--sans);font-weight:700;text-shadow:0 0 14px rgba(255,160,110,.7);opacity:0;animation:noteFloat var(--nd,3.6s) var(--ne,cubic-bezier(.23,1,.32,1)) var(--ndelay,0s) both;will-change:transform,opacity}
+  @keyframes noteFloat{0%{opacity:0;transform:translate3d(0,8px,0) scale(.65) rotate(-8deg)}18%{opacity:.92}70%{opacity:.72}100%{opacity:0;transform:translate3d(var(--nx,22px),var(--ny,-120px),0) scale(1.12) rotate(var(--nr,16deg))}}
+  /* a soft glass glint follows fine pointers across frosted surfaces */
+  .letter-card,.fortune,.console{transition:background .35s ease,box-shadow .35s ease,border-color .35s ease,filter .9s ease,opacity 1s ease,transform 1s var(--out)}
+  @media(hover:hover) and (pointer:fine){
+    .letter-card:hover,.fortune:hover,.console:hover{background-image:radial-gradient(circle at var(--sheen-x,30%) var(--sheen-y,20%),rgba(255,255,255,.115),transparent 31%),linear-gradient(145deg,rgba(55,62,100,.66),rgba(24,27,54,.78) 48%,rgba(38,31,68,.72))}
+    .btn{position:relative;overflow:hidden}
+    .btn::after{content:"";position:absolute;inset:-2px;background:linear-gradient(108deg,transparent 35%,rgba(255,255,255,.25) 50%,transparent 65%);transform:translateX(-135%);transition:transform .72s var(--out);pointer-events:none}
+    .btn:hover::after{transform:translateX(135%)}
+    .btn:disabled::after{display:none}
+  }
+  @media(max-width:560px){
+    .topbar__right{gap:7px}
+    .brand{font-size:10.5px;gap:8px}
+    .brand svg{width:18px;height:18px}
+    .sound{padding:8px 8px;font-size:8px;min-height:34px}
+    .song-btn{padding:6px 10px 6px 9px;font-size:10px;gap:6px;min-height:34px}
+    .eq{height:12px}.eq i{width:2px}.eq i:nth-child(2){height:9px}.eq i:nth-child(4){height:11px}
+  }
+  @media(prefers-reduced-motion:reduce){.song-btn.is-playing .eq i{animation:none;transform:scaleY(.7)}.music-notes span{display:none}}
 </style>
 </head>
 <body class="is-locked" data-opened="false">
@@ -686,7 +730,7 @@
       <span class="envelope__wax" aria-hidden="true">叶</span>
     </button>
     <h1 class="gate__title" id="gateTitle">一封来自十八岁的信</h1>
-    <p class="gate__hint">给叶书亚 · 12月28日 · 成人礼启封</p>
+    <p class="gate__hint">给叶书亚 · 来自 Daniel 的成人礼 · 12月28日启封</p>
     <button class="btn btn--gold" id="unseal" type="button">轻触火漆，启封</button>
     <button class="skip-reveal" id="skipGate" type="button">不拆信，直接看祝福 →</button>
   </div>
@@ -702,7 +746,8 @@
     </div>
     <div class="topbar__right">
       <span class="edition">THE EIGHTEENTH EDITION</span>
-      <button class="sound" id="soundBtn" type="button" aria-pressed="false" aria-label="打开仪式音效">SOUND <span id="soundState">OFF</span></button>
+      <button class="song-btn" id="songBtn" type="button" aria-pressed="false" aria-label="播放生日歌"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="songLabel">生日歌</span></button>
+      <button class="sound" id="soundBtn" type="button" aria-pressed="true" aria-label="关闭仪式音效">SOUND <span id="soundState">ON</span></button>
     </div>
   </header>
 
@@ -743,7 +788,7 @@
           <p>十七岁的最后一晚，星星还没来得及睡。它们把一束光交给你——不是要你照亮谁，而是提醒你：<span class="highlight">从今往后，你也是自己的灯。</span></p>
           <p>十八岁，不必一夜之间变得无所不能。你只需要继续做那个真诚、好奇、敢往前一步的人。累了就停一停，想赢就堂堂正正去争；世界很大，你尽可以慢慢把它走成自己的样子。</p>
           <p>愿你心里有山海，眼里有锋芒；有敢闯的勇气，也有说“不”的底气。愿你的每一岁，都比上一岁更像自己。</p>
-          <p class="sign">—— 一个认真为你高兴的人<br><span>2026.12.28 · 写于你十八岁的零点</span></p>
+          <p class="sign"><span class="sign-pre">——</span> <span class="sign-name">Daniel</span><br><span class="sign-date">2026.12.28 · 写于你十八岁的零点</span></p>
         </div>
         <span class="letter-seal" aria-hidden="true">18<small>SEALED</small></span>
       </article>
@@ -784,7 +829,7 @@
       <div class="finale__stamp" aria-hidden="true">18</div>
       <p class="overline">THE WISH IS YOURS&nbsp;&nbsp;·&nbsp;&nbsp;18</p>
       <h2 id="finaleTitle">愿望已经收好。<span class="gold">现在，去成为你想成为的大人。</span></h2>
-      <p class="finale__sign">叶书亚，成年快乐。<small>YOUR EIGHTEENTH STAR IS ALREADY IN THE SKY</small></p>
+      <p class="finale__sign">叶书亚，成年快乐。<span class="sign-name">Daniel</span><small>FROM DANIEL · WITH LIGHT · 2026.12.28</small></p>
     </div>
   </section>
 
@@ -819,11 +864,12 @@
 
   <footer class="footer" id="siteFooter" hidden>
     <b>十八而志，未来可期。</b>
-    <span>MADE&nbsp; WITH&nbsp; LIGHT&nbsp; FOR&nbsp; YE&nbsp; SHUYA&nbsp; ·&nbsp; 2026</span>
+    <span>FROM&nbsp; DANIEL&nbsp; ·&nbsp; FOR&nbsp; YE&nbsp; SHUYA&nbsp; ·&nbsp; 2026</span>
   </footer>
 </main>
 
 <div class="sr" id="live" role="status" aria-live="polite"></div>
+<div class="music-notes" id="musicNotes" aria-hidden="true"></div>
 <script>
 (() => {
   'use strict';
@@ -842,14 +888,19 @@
   function seeded(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
   const rand = seeded(12282008);
 
-  /* ───────── optional, gesture-started Web Audio: no autoplay ───────── */
-  let soundOn=false, ac=null, master=null, blowNoise=null;
-  const soundBtn=$('#soundBtn'), soundState=$('#soundState');
+  /* ───────── Web Audio: gesture-started. Sound is on, birthday song included. ───────── */
+  let soundOn=true, ac=null, master=null, blowNoise=null;
+  const soundBtn=$('#soundBtn'), soundState=$('#soundState'), songBtn=$('#songBtn'), songLabel=$('#songLabel'), musicNotes=$('#musicNotes');
+  let songPlaying=false, songTimer=0, songNodes=[], noteTimers=[];
+  function syncSoundUI(){
+    soundBtn.setAttribute('aria-pressed',String(soundOn)); soundState.textContent=soundOn?'ON':'OFF';
+    soundBtn.setAttribute('aria-label',soundOn?'关闭仪式音效':'打开仪式音效');
+  }
   function audio(){
     if(!ac){
       const AC=window.AudioContext||window.webkitAudioContext;
       if(!AC) return null;
-      ac=new AC(); master=ac.createGain(); master.gain.value=.36; master.connect(ac.destination);
+      ac=new AC(); master=ac.createGain(); master.gain.value=.42; master.connect(ac.destination);
     }
     if(ac.state==='suspended') ac.resume().catch(()=>{});
     return ac;
@@ -875,11 +926,67 @@
     blowNoise={src,g};
   }
   function stopBlowSound(){ if(blowNoise){ try{blowNoise.src.stop();}catch(_){} blowNoise=null; } }
+  function stopBirthdaySong(){
+    for(const o of songNodes){ try{o.stop();}catch(_){} } songNodes=[];
+    clearTimeout(songTimer); noteTimers.forEach(clearTimeout); noteTimers=[];
+    musicNotes.replaceChildren(); songPlaying=false; songBtn.classList.remove('is-playing'); songBtn.setAttribute('aria-pressed','false'); songBtn.setAttribute('aria-label','播放生日歌'); songLabel.textContent='生日歌';
+  }
+  // “Happy Birthday to You” — traditional melody in C major, arranged as a
+  // tiny music-box: warm sine fundamentals + silvery octave harmonics.
+  const HBD_MELODY=[
+    [392.00,.5],[392.00,.5],[440.00,1],[392.00,1],[523.25,1],[493.88,2],
+    [392.00,.5],[392.00,.5],[440.00,1],[392.00,1],[587.33,1],[523.25,2],
+    [392.00,.5],[392.00,.5],[783.99,1],[659.25,1],[523.25,1],[493.88,1],[440.00,1],
+    [349.23,.5],[349.23,.5],[329.63,1],[261.63,1],[293.66,1],[261.63,2]
+  ];
+  function songNode(start,freq,dur,vol,type='sine'){
+    if(!ac) return;
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,start);
+    g.gain.setValueAtTime(.0001,start);
+    g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),start+.022);
+    g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol*.43),start+Math.min(start+dur*.72,start+.28));
+    g.gain.exponentialRampToValueAtTime(.0001,start+dur*1.22+.08);
+    o.connect(g); g.connect(master); o.start(start); o.stop(start+dur*1.32+.15); songNodes.push(o);
+  }
+  function floatNote(letter,r,delay){
+    const el=document.createElement('span'); el.textContent=letter;
+    el.style.left=(r.left+r.width*.35+(rand()-.5)*r.width*.9)+'px'; el.style.top=(r.top+r.height*.35)+'px';
+    el.style.fontSize=(12+rand()*15)+'px'; el.style.setProperty('--nx',(-40-rand()*95).toFixed(0)+'px'); el.style.setProperty('--ny',(-75-rand()*125).toFixed(0)+'px'); el.style.setProperty('--nr',(rand()*44-22).toFixed(0)+'deg'); el.style.setProperty('--nd',(3.2+rand()*1.5).toFixed(2)+'s');
+    el.style.animationDelay=(delay/1000).toFixed(2)+'s'; musicNotes.appendChild(el);
+    noteTimers.push(setTimeout(()=>{ el.remove(); },delay+5200));
+  }
+  function playBirthdaySong(){
+    if(!soundOn) return; const a=audio(); if(!a) return;
+    stopBirthdaySong();
+    const beat=.425, t0=a.currentTime+.1; let beats=0;
+    const r=songBtn.getBoundingClientRect(), visuals=[0,2.1,3.4,5.1,6.2,8.3,9.7,11.4,13.2,15.4,17.0,18.9,20.8,22.2];
+    HBD_MELODY.forEach((n,i)=>{
+      const freq=n[0], dur=n[1]*beat, start=t0+beats*beat;
+      songNode(start,freq,dur,.108,'sine');
+      songNode(start,freq*2.002,dur*.72,.023,'sine');
+      songNode(start,freq,dur*.9,.022,'triangle');
+      if(freq>=659.25) songNode(start,freq*3.001,dur*.5,.008,'sine');
+      beats+=n[1];
+    });
+    // little warm cadence under the last note
+    [523.25,659.25,783.99].forEach((f,i)=>songNode(t0+(beats-2)*beat+i*.075, f*.5, beat*2.5,.026,'sine'));
+    songPlaying=true; songBtn.classList.add('is-playing'); songBtn.setAttribute('aria-pressed','true'); songBtn.setAttribute('aria-label','暂停生日歌'); songLabel.textContent='演奏中';
+    const glyphs=['♪','♫','♩','♬'];
+    visuals.forEach((b,i)=>{ if(!reduced) noteTimers.push(setTimeout(()=>floatNote(glyphs[i%glyphs.length],r,0),Math.max(0,b*beat*1000))); });
+    songTimer=setTimeout(()=>{ songPlaying=false; songBtn.classList.remove('is-playing'); songBtn.setAttribute('aria-pressed','false'); songBtn.setAttribute('aria-label','播放生日歌'); songLabel.textContent='生日歌'; },beats*beat*1000+550);
+  }
+  songBtn.addEventListener('click',()=>{
+    if(songPlaying){ stopBirthdaySong(); return; }
+    if(!soundOn){ soundOn=true; syncSoundUI(); }
+    playBirthdaySong();
+  });
   soundBtn.addEventListener('click',()=>{
-    soundOn=!soundOn; soundBtn.setAttribute('aria-pressed',String(soundOn)); soundState.textContent=soundOn?'ON':'OFF';
-    soundBtn.setAttribute('aria-label',soundOn?'关闭仪式音效':'打开仪式音效');
+    soundOn=!soundOn; syncSoundUI();
+    if(!soundOn){ stopBirthdaySong(); stopBlowSound(); }
     if(soundOn){ audio(); chord([523.25,659.25,783.99],.04,1.4); }
   });
+  syncSoundUI();
 
   /* ───────── one little sky: stars, embers, meteor dust, smoke ───────── */
   const sky=$('#sky'), ctx=sky.getContext('2d');
@@ -895,7 +1002,7 @@
   }
   resizeSky(); addEventListener('resize',resizeSky,{passive:true});
   let pxTarget=0, pyTarget=0, px=0, py=0;
-  addEventListener('pointermove',e=>{ if(e.pointerType==='touch')return; pxTarget=clamp(e.clientX/VW-.5,-.5,.5)*2; pyTarget=clamp(e.clientY/VH-.5,-.5,.5)*2; document.documentElement.style.setProperty('--mx',pxTarget.toFixed(3)); document.documentElement.style.setProperty('--my',pyTarget.toFixed(3)); },{passive:true});
+  addEventListener('pointermove',e=>{ if(e.pointerType==='touch')return; pxTarget=clamp(e.clientX/VW-.5,-.5,.5)*2; pyTarget=clamp(e.clientY/VH-.5,-.5,.5)*2; const rootStyle=document.documentElement.style; rootStyle.setProperty('--mx',pxTarget.toFixed(3)); rootStyle.setProperty('--my',pyTarget.toFixed(3)); const target=e.target&&e.target.closest?e.target.closest('.letter-card,.fortune,.console'):null; if(target){const r=target.getBoundingClientRect();target.style.setProperty('--sheen-x',(((e.clientX-r.left)/r.width)*100).toFixed(1)+'%');target.style.setProperty('--sheen-y',(((e.clientY-r.top)/r.height)*100).toFixed(1)+'%');} },{passive:true});
 
   const PALETTES={gold:['#ffe7a8','#e2b467','#b78348'], star:['#fff5dd','#ffe0a0','#8edcff'], ember:['#fff5c7','#ffc05c','#ff8f37'], blue:['#d5f2ff','#83d9ff','#68a8ff']};
   function burst(x,y,count=18,kind='star',force=1){
@@ -962,14 +1069,16 @@
   function openCard(instant=false){
     if(opened) return; opened=true; unseal.disabled=true; envelope.disabled=true; skipGate.disabled=true;
     if(soundOn) chord([392,523.25,659.25,783.99],.05,2.5);
+    const startMusic=()=>{ if(opened&&soundOn&&!songPlaying) playBirthdaySong(); };
     if(instant||reduced){
-      gate.classList.add('is-opening','is-gone'); gate.hidden=true; revealPage(); return;
+      gate.classList.add('is-opening','is-gone'); gate.hidden=true; revealPage(); setTimeout(startMusic,240); return;
     }
     // Let the letter emerge softly beneath the lantern while the gate breathes
     // away. No hard 3D flap, no empty black gap: the two scenes cross-dissolve.
     gate.classList.add('is-opening'); revealPage();
     setTimeout(()=>gate.classList.add('is-gone'),880);
     setTimeout(()=>{ gate.hidden=true; },1750);
+    setTimeout(startMusic,820);
   }
   unseal.addEventListener('click',()=>openCard(false));
   skipGate.addEventListener('click',()=>openCard(true));
@@ -1170,7 +1279,7 @@
     litCountEl.textContent='✦'; blowBtn.disabled=true; lightAllBtn.disabled=false; lightAllBtn.textContent='再点一次烛火，重温这个时刻'; blowLabel.textContent='烛火已熄 · 愿望启程'; holdMsg.textContent='烛火灭了，愿望已经启程。往下走，星签在等你。';
     statusEl.classList.remove('is-ready'); statusEl.textContent='十八盏星火已化作愿望，交给星空保管。';
     document.body.classList.add('has-wished'); oracleContent.inert=false; oracleContent.removeAttribute('aria-hidden');
-    if(soundOn){ chord([659.25,783.99,987.77,1318.5],.04,2.1); setTimeout(()=>chord([523.25,659.25,783.99,1046.5],.028,2.4),280); }
+    if(soundOn) playBirthdaySong();
     confettiRain(); announce('烛火已经吹灭，愿望已交给星空。你的十八岁星签解锁了。');
     // The fourth act is not reachable by scrolling. Only a completed wish
     // opens it, with the falling star dust carrying you into the reward.
@@ -1209,7 +1318,7 @@
   // A small reward even for visitors who explore with reduced motion.
   document.addEventListener('visibilitychange',()=>{ if(document.hidden){ cancelHold(); } });
 
-  window.__card={ get opened(){return opened;}, get stage(){return currentStage;}, get lit(){return lit.size;}, get blown(){return blown;}, get wished(){return hasWished;}, get claimed(){return claimed;}, get soundOn(){return soundOn;}, get chosen(){return chosen;}, open(instant=true){openCard(instant);}, pickWord(word){const b=$$('.word').find(x=>x.dataset.word===word); if(b) b.click();} };
+  window.__card={ get opened(){return opened;}, get stage(){return currentStage;}, get lit(){return lit.size;}, get blown(){return blown;}, get wished(){return hasWished;}, get claimed(){return claimed;}, get soundOn(){return soundOn;}, get songPlaying(){return songPlaying;}, get chosen(){return chosen;}, playSong(){playBirthdaySong();}, stopSong(){stopBirthdaySong();}, open(instant=true){openCard(instant);}, pickWord(word){const b=$$('.word').find(x=>x.dataset.word===word); if(b) b.click();} };
 })();
 </script>
 </body>
