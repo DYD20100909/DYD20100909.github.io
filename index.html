@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#030913">
-<title>Aurora Noël · 极光粒子圣诞树</title>
+<title>Aurora Noël · 会对你笑的极光圣诞树</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071930'/%3E%3Cpath d='M32 7l5.4 18.6L56 32l-18.6 6.4L32 57l-6.4-18.6L6 32l19.6-6.4z' fill='%238feaff'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -92,12 +92,12 @@
 </head>
 <body data-theme="aurora">
 <div id="stage">
-  <canvas id="gl" aria-label="可拖动旋转的粒子圣诞树"></canvas>
+  <canvas id="gl" aria-label="会眨眼、会对你笑的极光粒子圣诞树，可拖动旋转"></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
 
   <header class="brand" aria-label="Aurora Noël">
     <span class="brand-mark">✦</span>
-    <span class="brand-copy"><span class="brand-name">AURORA NOËL</span><span class="brand-sub">A SEASON OF LIGHT &amp; STILLNESS</span></span>
+    <span class="brand-copy"><span class="brand-name">AURORA NOËL</span><span class="brand-sub">A SEASON OF LIGHT &amp; GIGGLES</span></span>
   </header>
 
   <section class="hero" aria-label="圣诞祝福">
@@ -105,7 +105,7 @@
     <h1><span class="top">Merry</span><span class="bottom">Christmas</span></h1>
     <div class="ornament-line"><span>✦</span></div>
     <p class="wish">愿星光，落进你的愿望里</p>
-    <p class="hint"><i></i>拖动旋转 · 轻触树身许个愿</p>
+    <p class="hint"><i></i>拖动转一圈 · 点它一下，它会对你做鬼脸</p>
   </section>
 
   <nav class="themes" aria-label="切换灯光颜色">
@@ -515,11 +515,32 @@ buildSprites();
 /* ------------------------------------------------------------------ */
 /*  Interaction                                                        */
 /* ------------------------------------------------------------------ */
-let yaw=0.16, pitch=0.175, yawVel=0, dragging=false, lastPX=0, lastPY=0, pointerMoved=0;
+let yaw=0.065, pitch=0.158, yawVel=0, dragging=false, lastPX=0, lastPY=0, pointerMoved=0;
 let pointerNX=0, pointerNY=0, tiltX=0, tiltY=0, hasPointer=false;
 let wishPulse=0;
 const bursts=[];
 let starScreen={x:0,y:0};
+let faceScreen={x:0,y:0,visible:0,rx:1,ry:1};
+/* The little neighbour who lives in the tree. giggle/wink are tiny
+   squash-and-stretch performances, never layout shifts. */
+const face={lookX:0,lookY:0,blink:0,nextBlink:2.9,wink:0,giggle:0,blinks:0};
+function pokeFace(){
+  face.giggle=1; face.wink=1; face.nextBlink=Math.max(face.nextBlink,1.8);
+  if(faceScreen.visible>0.1){
+    wishBurst(faceScreen.x,faceScreen.y);
+    // a few warm confetti sparks from the rosy cheeks
+    const n=W<600?14:22;
+    for(let i=0;i<n;i++){
+      const a=(rand()<.5?-1:1)*(0.18+rand()*0.86)*Math.PI;
+      const sp=(W<600?38:58)+rand()*(W<600?86:150);
+      bursts.push({x:faceScreen.x+(rand()-.5)*faceScreen.rx*1.1,y:faceScreen.y+(rand()-.3)*faceScreen.ry, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-36, life:1, decay:0.55+rand()*0.5, size:0.9+rand()*2.1, warm:true});
+    }
+    wishPulse=Math.max(wishPulse,0.55);
+  }
+}
+function isOnFace(x,y){
+  return faceScreen.visible>0.1 && Math.abs(x-faceScreen.x)<faceScreen.rx*1.04 && Math.abs(y-faceScreen.y)<faceScreen.ry*1.02;
+}
 function wishBurst(x,y){
   const count = W<600 ? 34 : 48;
   for(let i=0;i<count;i++){
@@ -543,7 +564,7 @@ glCanvas.addEventListener('pointermove', e => {
     pointerNX = (e.clientX/W - .5); pointerNY = (e.clientY/Hh - .5); hasPointer = true;
   }
 });
-function endDrag(e){ if(!dragging) return; const wasMoved=pointerMoved; dragging=false; try{glCanvas.releasePointerCapture(e.pointerId);}catch(_){} if(wasMoved<7){ wishBurst(starScreen.x, starScreen.y); } }
+function endDrag(e){ if(!dragging) return; const wasMoved=pointerMoved; dragging=false; try{glCanvas.releasePointerCapture(e.pointerId);}catch(_){} if(wasMoved<7){ if(isOnFace(e.clientX,e.clientY)) pokeFace(); else wishBurst(starScreen.x, starScreen.y); } }
 glCanvas.addEventListener('pointerup', endDrag);
 glCanvas.addEventListener('pointercancel', e => { dragging=false; });
 glCanvas.addEventListener('pointerleave', () => { if(!dragging){ hasPointer=false; pointerNX=0; pointerNY=0; } });
@@ -581,7 +602,160 @@ function projectStar(){
   const ndcY = y0 * cp * persp * focal + shiftY;
   return { x:(shiftX*0.5+0.5)*W, y:(0.5 - ndcY*0.5)*Hh };
 }
-function drawOverlay(t, introNow){
+function projectScenePoint(x,y,z,yaw,pitch){
+  const cy=Math.cos(yaw), sy=Math.sin(yaw);
+  const qx=x*cy+z*sy, qz=-x*sy+z*cy;
+  const cp=Math.cos(pitch), sp=Math.sin(pitch);
+  const wy=y*cp-qz*sp, wz=y*sp+qz*cp;
+  const persp=CAM/(CAM-wz);
+  return {x:((qx*persp*focal/aspect+shiftX)*.5+.5)*W, y:(.5-(wy*persp*focal+shiftY)*.5)*Hh};
+}
+/* A hand-drawn friend made of candlelight: warm bauble eyes that follow
+   your cursor, a shiny coral nose, rosy cheeks and two very serious
+   front teeth. Drawn in the tangent plane of the tree so the sway turns
+   the whole face naturally. Tap the face for a wink and a wobble. */
+function drawFace(t,introNow,yaw,pitch){
+  const appear = reduced ? 1 : easeInOut(Math.max(0,Math.min(1,(introNow-.47)/.40)));
+  const visibility = Math.max(0,Math.min(1,(Math.cos(yaw)-.04)/.40));
+  const alpha = appear*visibility;
+  if(alpha<=.001){ faceScreen.visible=0; return; }
+  const fy=0.034;
+  const zFace=R*(1-(fy-BOTTOM)/H)*1.025;
+  const p0=projectScenePoint(0,fy,zFace,yaw,pitch);
+  const pRight=projectScenePoint(1,fy,zFace,yaw,pitch);
+  const pUp=projectScenePoint(0,fy+1,zFace,yaw,pitch);
+  const exX=pRight.x-p0.x, exY=pRight.y-p0.y;
+  const upX=pUp.x-p0.x, upY=pUp.y-p0.y;
+  const sx=Math.hypot(exX,exY), sy=Math.hypot(upX,upY);
+  faceScreen={x:p0.x,y:p0.y,visible:alpha,rx:sx*.43,ry:sy*.39};
+
+  const g=face.giggle, wk=face.wink;
+  const bounce=Math.sin(g*Math.PI*3.1)*g*.62;
+  const breathe=reduced?0:Math.sin(t*.86)*.005;
+  fctx.save();
+  fctx.globalCompositeOperation='source-over';
+  fctx.globalAlpha=alpha;
+  fctx.translate(p0.x,p0.y);
+  fctx.transform(exX,exY,-upX,-upY,0,0);
+  fctx.scale(1+.022*bounce,1-.055*bounce+breathe);
+
+  const glow=(x,y,rx,ry,rgb,a)=>{
+    fctx.save(); fctx.translate(x,y); fctx.scale(rx,ry);
+    const gr=fctx.createRadialGradient(0,0,0,0,0,1);
+    gr.addColorStop(0,'rgba('+rgb+','+a+')'); gr.addColorStop(.48,'rgba('+rgb+','+(a*.46)+')'); gr.addColorStop(1,'rgba('+rgb+',0)');
+    fctx.fillStyle=gr; fctx.beginPath(); fctx.arc(0,0,1,0,TAU); fctx.fill(); fctx.restore();
+  };
+  const starlet=(x,y,r,color)=>{
+    fctx.save(); fctx.translate(x,y); fctx.fillStyle=color; fctx.beginPath();
+    for(let i=0;i<8;i++){ const a=i*Math.PI/4-Math.PI/2, rr=i%2?r*.27:r; const px=Math.cos(a)*rr, py=Math.sin(a)*rr; if(i===0) fctx.moveTo(px,py); else fctx.lineTo(px,py); }
+    fctx.closePath(); fctx.fill(); fctx.restore();
+  };
+
+  // candle-warm air around the rosy cheeks and ornaments
+  glow(0,.065,.47,.34,'255,201,130',.11);
+  for(const side of [-1,1]){
+    const cx=side*.266, cy=.115;
+    glow(cx,cy,.112,.074,'255,109,139',.56+.1*g);
+    glow(cx-side*.008,cy-.012,.061,.037,'255,167,164',.22+.08*g);
+    fctx.save(); fctx.strokeStyle='rgba(255,246,224,'+(.46+.22*g).toFixed(3)+')'; fctx.lineWidth=.0105; fctx.lineCap='round';
+    for(let k=0;k<3;k++){
+      const bx=cx+side*(.044+(k-1)*.029), by=cy+(k-1)*.023;
+      fctx.beginPath(); fctx.moveTo(bx-side*.014,by+.017); fctx.lineTo(bx+side*.014,by-.017); fctx.stroke();
+    }
+    fctx.restore();
+  }
+
+  // Eyes: amber glass bulbs with deep, glossy pupils that swivel toward you.
+  const eyeY=-.027;
+  const openness=Math.max(.075,1-Math.pow(face.blink,.55));
+  const winkHold=Math.max(0,Math.min(1,wk*1.85));
+  function drawEye(cx,cy,open,isWinkingEye){
+    const rx=.066*(1+.045*g), ry=Math.max(.006,.078*open);
+    glow(cx,cy+.003,rx*2.25,Math.max(.052,ry*1.95),'255,194,94',.30);
+    if(open>.21){
+      fctx.save();
+      fctx.beginPath(); fctx.ellipse(cx,cy,rx,ry,0,0,TAU);
+      const white=fctx.createLinearGradient(0,cy-ry,0,cy+ry);
+      white.addColorStop(0,'#fffbe8'); white.addColorStop(.44,'#ffedb8'); white.addColorStop(1,'#f5b555');
+      fctx.fillStyle=white; fctx.fill();
+      fctx.strokeStyle='rgba(255,249,226,.66)'; fctx.lineWidth=.009; fctx.stroke();
+      const prx=rx*.68, pry=ry*.745;
+      const lx=cx+face.lookX*rx*.27, ly=cy+face.lookY*ry*.23+ry*.022;
+      const pg=fctx.createRadialGradient(lx-prx*.22,ly-pry*.24,.002,lx,ly,prx*1.12);
+      pg.addColorStop(0,'#3a2033'); pg.addColorStop(.58,'#1d0d21'); pg.addColorStop(1,'#0d0715');
+      fctx.beginPath(); fctx.ellipse(lx,ly,prx,pry,0,0,TAU); fctx.fillStyle=pg; fctx.fill();
+      fctx.fillStyle='rgba(255,253,243,.96)'; fctx.beginPath(); fctx.ellipse(lx-prx*.36,ly-pry*.39,prx*.27,pry*.25,-.45,0,TAU); fctx.fill();
+      fctx.fillStyle='rgba(255,244,215,.67)'; fctx.beginPath(); fctx.arc(lx+prx*.33,ly+pry*.35,prx*.115,0,TAU); fctx.fill();
+      fctx.restore();
+    } else {
+      // squeezed-shut little crescent for a blink / wink
+      fctx.save(); fctx.strokeStyle='rgba(255,236,178,.97)'; fctx.lineWidth=.016; fctx.lineCap='round';
+      fctx.beginPath(); fctx.moveTo(cx-rx*.88,cy+.010); fctx.quadraticCurveTo(cx,cy+.034,cx+rx*.88,cy+.010); fctx.stroke(); fctx.restore();
+    }
+  }
+  const leftOpen=Math.max(.075,openness*(1-winkHold));
+  const rightOpen=openness*(1+.105*winkHold+.075*g);
+  drawEye(-.154,eyeY,leftOpen,true);
+  drawEye(.154,eyeY,rightOpen,false);
+
+  // One eyebrow a little higher than the other: permanently up to something.
+  const lift=.021*g;
+  const brow=(x0,cx,cy0,x1,y0,y1,liftY)=>{
+    fctx.save(); fctx.lineCap='round';
+    fctx.beginPath(); fctx.moveTo(x0,y0+liftY); fctx.quadraticCurveTo(cx,cy0+liftY,x1,y1+liftY);
+    fctx.strokeStyle='rgba(255,163,107,.17)'; fctx.lineWidth=.037; fctx.stroke();
+    fctx.strokeStyle='rgba(255,237,182,.95)'; fctx.lineWidth=.019; fctx.stroke(); fctx.restore();
+  };
+  brow(-.229,-.164,-.188,-.091,-.150,-.156,-lift);
+  brow(.093,.165,-.212,.236,-.171,-.180,-lift);
+
+  // The coral glass nose, a classic Christmas bauble with a pinpoint shine.
+  const ny=.066, nrx=.051+.003*g, nry=.048+.003*g;
+  glow(0,ny,.105,.095,'255,118,121',.33);
+  fctx.save(); fctx.translate(0,ny); fctx.scale(nrx,nry);
+  const ng=fctx.createRadialGradient(-.33,-.38,.03,-.02,0,1.04);
+  ng.addColorStop(0,'#fff6d6'); ng.addColorStop(.25,'#ffc0a4'); ng.addColorStop(.61,'#ff7882'); ng.addColorStop(1,'#ce4159');
+  fctx.fillStyle=ng; fctx.beginPath(); fctx.arc(0,0,1,0,TAU); fctx.fill();
+  fctx.strokeStyle='rgba(112,24,44,.30)'; fctx.lineWidth=.045; fctx.stroke(); fctx.restore();
+  fctx.save(); fctx.fillStyle='rgba(255,250,230,.90)'; fctx.beginPath(); fctx.ellipse(-.017,ny-.018,.015,.008,-.45,0,TAU); fctx.fill(); fctx.restore();
+
+  // The great big goofy grin, complete with two dignified front teeth.
+  const mw=.207+.008*g, mt=.153, md=.098+.048*g;
+  const mouth=new Path2D();
+  mouth.moveTo(-mw,mt);
+  mouth.quadraticCurveTo(0,mt-.025,mw,mt);
+  mouth.bezierCurveTo(mw*.86,mt+md*1.08,-mw*.86,mt+md*1.08,-mw,mt);
+  mouth.closePath();
+  const mg=fctx.createLinearGradient(0,mt,0,mt+md);
+  mg.addColorStop(0,'#341124'); mg.addColorStop(.55,'#4a1429'); mg.addColorStop(1,'#2a0a20');
+  fctx.save(); fctx.fillStyle=mg; fctx.fill(mouth);
+  fctx.clip(mouth);
+  const tg=fctx.createLinearGradient(0,mt+md*.38,0,mt+md*.94);
+  tg.addColorStop(0,'#ffb1b1'); tg.addColorStop(.5,'#ff8394'); tg.addColorStop(1,'#d84766');
+  fctx.beginPath(); fctx.ellipse(.010,mt+md*.69,.089,md*.39,0,0,TAU); fctx.fillStyle=tg; fctx.fill();
+  fctx.strokeStyle='rgba(143,35,67,.46)'; fctx.lineWidth=.006; fctx.lineCap='round';
+  fctx.beginPath(); fctx.moveTo(.010,mt+md*.48); fctx.quadraticCurveTo(.004,mt+md*.63,.010,mt+md*.76); fctx.stroke();
+  fctx.fillStyle='rgba(255,226,216,.25)'; fctx.beginPath(); fctx.ellipse(-.033,mt+md*.59,.034,.013,-.15,0,TAU); fctx.fill();
+  function tooth(x,wide,high){
+    const top=mt-.021, rr=.014;
+    fctx.beginPath(); fctx.moveTo(x,top); fctx.lineTo(x+wide,top); fctx.lineTo(x+wide,top+high); fctx.quadraticCurveTo(x+wide,top+high+rr,x+wide-rr,top+high+rr);
+    fctx.lineTo(x+rr,top+high+rr); fctx.quadraticCurveTo(x,top+high+rr,x,top+high); fctx.closePath();
+    const grad=fctx.createLinearGradient(0,top,0,top+high+rr); grad.addColorStop(0,'#fffdf1'); grad.addColorStop(1,'#ffe3a3');
+    fctx.fillStyle=grad; fctx.fill(); fctx.strokeStyle='rgba(93,46,30,.34)'; fctx.lineWidth=.0065; fctx.stroke();
+  }
+  tooth(-.049,.044,.052); tooth(.005,.044,.052);
+  fctx.restore();
+  fctx.strokeStyle='rgba(255,225,159,.96)'; fctx.lineWidth=.019; fctx.lineJoin='round'; fctx.stroke(mouth);
+  fctx.save(); fctx.strokeStyle='rgba(255,198,130,.18)'; fctx.lineWidth=.038; fctx.lineJoin='round'; fctx.stroke(mouth); fctx.restore();
+
+  // tiny glints at the dimples + a little snowflake on one cheek
+  const twk=.72+.28*Math.sin(t*2.5);
+  starlet(-mw-.033,mt-.002,.016*twk,'rgba(255,239,183,.94)');
+  starlet(mw+.036,mt+.003,.019*(1.64-twk),'rgba(255,246,202,.96)');
+  starlet(.303,.060,.014*(.8+.2*Math.sin(t*2.1+1)),'rgba(255,249,224,.82)');
+  fctx.restore();
+}
+function drawOverlay(t, introNow, drawYaw, drawPitch){
   fctx.clearRect(0,0,W,Hh);
   fctx.save();
   fctx.globalCompositeOperation='lighter';
@@ -635,6 +809,9 @@ function drawOverlay(t, introNow){
     }
     fctx.restore();
   }
+  // The resident ray of sunshine. Drawn last so the whole tree gets to
+  // show off its smile. Its eyes follow the pointer in drawFace().
+  drawFace(t,introNow,drawYaw,drawPitch);
   fctx.restore();
 }
 
@@ -652,8 +829,14 @@ function frame(now){
   // camera motion
   if(!reduced){
     if(!dragging){
-      yaw += dt * (0.082 + (1-intro)*0.29);
-      yaw += yawVel*dt; yawVel *= Math.pow(0.935, dt*60);
+      yawVel *= Math.pow(0.935, dt*60);
+      yaw += yawVel*dt;
+      // After a spin, let the tree turn back to face you. At rest it
+      // simply sways, like someone trying not to break into a grin.
+      const idleYaw = .065 + .095*Math.sin(clock*.42) + .027*Math.sin(clock*.79+.9);
+      const turns = Math.round((yaw-idleYaw)/TAU);
+      const home = idleYaw + turns*TAU;
+      yaw += (home-yaw)*(1-Math.exp(-dt*1.05));
     }
     const tx = hasPointer && !dragging ? pointerNX : 0;
     const ty = hasPointer && !dragging ? pointerNY : 0;
@@ -664,6 +847,24 @@ function frame(now){
   const drawPitch = pitch + tiltY*0.04;
   wishPulse *= Math.exp(-dt*1.35);
   if(reduced) wishPulse = 0;
+  // The tree's little face: blink, follow your cursor, giggle on a poke.
+  if(reduced){ face.blink=0; face.giggle=0; face.wink=0; }
+  else{
+    face.nextBlink -= dt;
+    if(face.nextBlink<=0){ face.blink=1; face.blinks++; face.nextBlink=2.7+rand()*4.3; }
+    face.blink=Math.max(0,face.blink-dt*6.4);
+    face.giggle=Math.max(0,face.giggle-dt*1.62);
+    face.wink=Math.max(0,face.wink-dt*2.35);
+  }
+  let gazeX=0, gazeY=reduced?0:-.10;
+  if(hasPointer && !dragging && faceScreen.visible>.05){
+    const pcx=(pointerNX+.5)*W, pcy=(pointerNY+.5)*Hh;
+    gazeX=Math.max(-1,Math.min(1,(pcx-faceScreen.x)/(W*.20)));
+    gazeY=Math.max(-1,Math.min(1,(pcy-faceScreen.y)/(Hh*.24)));
+  }
+  const gazeEase=reduced?1:1-Math.exp(-dt*8.5);
+  face.lookX+=(gazeX-face.lookX)*gazeEase;
+  face.lookY+=(gazeY-face.lookY)*gazeEase;
 
   // resize buffers follow the canvas size
   gl.viewport(0,0,glCanvas.width,glCanvas.height);
@@ -699,7 +900,7 @@ function frame(now){
   gl.uniform1f(ptU.uGlow,1); gl.drawArrays(gl.POINTS,0,particleCount);
   gl.uniform1f(ptU.uGlow,0); gl.drawArrays(gl.POINTS,0,particleCount);
 
-  drawOverlay(clock, intro);
+  drawOverlay(clock, intro, drawYaw, drawPitch);
   requestAnimationFrame(frame);
 }
 let started = false;
@@ -710,7 +911,7 @@ function start(){
 }
 window.addEventListener('load', start);
 if (document.readyState === 'complete') start(); else resize();
-window.__tree = { setTheme, get theme(){return themeName;}, get particleCount(){return particleCount;}, get state(){return {yaw,pitch,intro,clock,W,H: Hh,dpr,layout:body.dataset.layout};} };
+window.__tree = { setTheme, pokeFace, get theme(){return themeName;}, get particleCount(){return particleCount;}, get state(){return {yaw,pitch,intro,clock,W,H: Hh,dpr,layout:body.dataset.layout};}, get face(){return {x:faceScreen.x,y:faceScreen.y,rx:faceScreen.rx,ry:faceScreen.ry,visible:faceScreen.visible,lookX:face.lookX,lookY:face.lookY,blink:face.blink,nextBlink:face.nextBlink,wink:face.wink,giggle:face.giggle,blinks:face.blinks};} };
 })();
 </script>
 </body>
