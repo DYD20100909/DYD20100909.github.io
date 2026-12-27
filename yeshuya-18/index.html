@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#05070c">
 <meta name="description" content="叶书亚，十八岁生日快乐。一封可以拆开、可以点灯、可以许愿的成人礼贺卡。">
 <title>叶书亚 · 十八岁成人礼</title>
@@ -710,6 +710,110 @@
     .eq{height:12px}.eq i{width:2px}.eq i:nth-child(2){height:9px}.eq i:nth-child(4){height:11px}
   }
   @media(prefers-reduced-motion:reduce){.song-btn.is-playing .eq i{animation:none;transform:scaleY(.7)}.music-notes span{display:none}}
+  /* ── touch & tablet polish: a fixed, crisp canvas on every phone/tablet ── */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-y;overscroll-behavior:none}
+  html,body,*{touch-action:pan-y}
+  body{overscroll-behavior-y:none;-webkit-overflow-scrolling:touch}
+  .btn,.word,.candle,.emblem,.envelope,.song-btn,.sound,.down{user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  /* tablet portrait (iPad mini / iPad / Galaxy Tab S): keep a generous, balanced composition */
+  @media(min-width:600px) and (max-width:900px) and (orientation:portrait){
+    .topbar{top:max(28px,env(safe-area-inset-top))}
+    .hero{padding-top:clamp(120px,14vh,154px);gap:30px;min-height:100svh}
+    .hero h1{font-size:clamp(5.2rem,13.2vw,7.2rem);letter-spacing:-.06em}
+    .hello{font-size:clamp(1.35rem,2.8vw,1.8rem);margin-top:30px}
+    .hero .overline{font-size:12px;letter-spacing:.17em}
+    .lede{font-size:clamp(1.12rem,2.05vw,1.35rem);line-height:1.8;max-width:29em}
+    .hero__rule{margin:25px 0 18px}
+    .hero__rule span{font-size:13px}
+    .down{font-size:16px;min-height:52px;padding:11px 13px 11px 24px}
+    .emblem{width:clamp(310px,47vw,396px)}
+    .emblem__num{font-size:clamp(10.2rem,30vw,13rem)}
+    .tap-note{font-size:15px;margin-top:19px}
+    .chapter{padding-left:clamp(44px,7.3vw,70px);padding-right:clamp(44px,7.3vw,70px);padding-top:clamp(114px,13vh,140px);padding-bottom:clamp(88px,10vh,122px)}
+    .chapter h2{font-size:clamp(2.9rem,6.4vw,4rem);line-height:1.18;letter-spacing:-.045em}
+    .chapter .lede{font-size:clamp(1.12rem,2.05vw,1.32rem);line-height:1.78;max-width:34em}
+    .chapter__head{margin-bottom:44px}
+    .letter-card{max-width:720px;border-radius:40px;padding:clamp(40px,5.8vw,58px) clamp(38px,6vw,58px) clamp(44px,6vw,56px)}
+    .letter-head{font-size:12px;letter-spacing:.1em;margin-bottom:36px}
+    .letter-head strong{font-size:17px}
+    .letter-body{font-size:clamp(1.15rem,2.08vw,1.34rem);line-height:1.9;letter-spacing:-.004em}
+    .letter-seal{width:66px;height:66px;font-size:24px;right:42px;top:86px}
+    .scene-next{margin-top:34px}
+    .next-btn{min-height:54px;font-size:16px;padding:0 1.8em}
+    .console{max-width:680px;padding:17px 26px;border-radius:27px;margin-bottom:20px}
+    .counter strong{font-size:2.85rem}
+    .status{font-size:15px;line-height:1.55;max-width:27em}
+    .candle-stage{width:min(100%,720px);height:368px}
+    .candles{width:min(96%,660px)}
+    .candle{--wax-h:66px}
+    .candle--back{bottom:160px}.candle--mid{bottom:142px}.candle--front{bottom:116px}
+    .candle__wax{width:18px;margin-left:-9px;border-radius:10px 10px 5px 5px}
+    .candle__wax::before{top:11px;height:14px}
+    .candle__wick{height:9px}
+    .candle__flame{width:19px;height:38px;margin-left:-9.5px}
+    .candle--mid .candle__flame,.candle--back .candle__flame{height:34px}
+    .cake{width:min(84vw,610px);height:164px}
+    .cake__body{height:120px;border-radius:52px 52px 56px 56px/28px 28px 46px 46px}
+    .cake__top{height:103px;bottom:49px}
+    .actions{gap:13px;margin-top:22px}
+    .actions .btn{min-height:52px;font-size:15px;padding-inline:1.45em}
+    .hold-msg{font-size:14px}
+    body[data-stage="3"] #finale{padding-top:clamp(120px,14vh,146px);padding-bottom:50px}
+    .finale h2{font-size:clamp(2.4rem,5.4vw,3.5rem);line-height:1.26}
+    .finale__stamp{width:74px;height:74px;font-size:27px}
+    .finale__sign{font-size:17px}
+    .words{gap:11px;margin-bottom:32px}
+    .word{min-height:48px;font-size:17px;padding-inline:1.3em}
+    .fortune{max-width:620px;border-radius:38px;padding:38px 46px 32px}
+    .fortune h3{font-size:3.3rem}
+    .fortune p#fortuneLine{font-size:1.26rem;line-height:1.8;max-width:28em}
+    .oracle__locked strong{font-size:1.7rem}
+    .oracle__locked span{font-size:15px}
+    .footer{padding:46px clamp(44px,7.3vw,70px) max(36px,env(safe-area-inset-bottom))}
+    .brand{font-size:12px}
+    .sound,.song-btn{min-height:36px;font-size:11px;padding:8px 14px}
+  }
+  /* short landscape phones and small tablets: keep the hero above the fold without crowding */
+  @media(max-height:640px) and (min-width:600px){
+    .hero{padding-top:88px;padding-bottom:30px;gap:20px}
+    .hero .overline{font-size:10px}
+    .hello{margin-top:13px;font-size:1.1rem}
+    .hero h1{font-size:clamp(2.85rem,7.2vw,5rem)}
+    .hero__rule{margin:12px 0 10px}
+    .lede{font-size:.94rem;line-height:1.62}
+    .down{margin-top:10px;padding-top:7px;padding-bottom:7px;min-height:42px}
+    .emblem{width:clamp(220px,31vw,300px)}
+    .emblem__num{font-size:clamp(7rem,17vw,9.6rem)}
+    .tap-note{margin-top:9px;font-size:12px}
+    .chapter{padding-top:86px;padding-bottom:52px}
+    .chapter__head{margin-bottom:24px}
+    .chapter h2{font-size:clamp(2rem,4.5vw,2.9rem);line-height:1.14}
+    .chapter .lede{font-size:.98rem;line-height:1.62}
+    .letter-card{margin-top:22px;padding-top:30px;padding-bottom:32px}
+    .letter-body{font-size:1.02rem;line-height:1.76}
+    .letter-head{margin-bottom:22px}
+    .candle-stage{height:306px}
+    .cake{height:125px}
+    .cake__body{height:92px}
+    .cake__top{height:76px;bottom:39px}
+    .console{margin-bottom:10px;padding-top:10px;padding-bottom:10px}
+    .actions{margin-top:9px}
+    .hold-msg{margin-top:7px}
+    body[data-stage="3"] #finale{padding-top:94px;padding-bottom:24px;min-height:0}
+    .finale h2{margin-top:12px;margin-bottom:18px;font-size:clamp(1.7rem,4vw,2.55rem)}
+    .finale__stamp{width:54px;height:54px;font-size:20px;margin-bottom:14px}
+    #oracle{padding-top:20px}
+  }
+  .song-btn,.sound{white-space:nowrap;flex-shrink:0}
+  @media(max-width:380px){
+    .topbar{left:17px;right:17px}
+    .topbar__right{gap:6px}
+    .brand{font-size:10px;letter-spacing:.035em;gap:7px}
+    .brand svg{width:17px;height:17px}
+    .sound-word{display:none}
+    .sound{padding:7px 9px;font-size:9px}
+    .song-btn{padding:6px 9px 6px 8px;font-size:10px;gap:5px}
+  }
 </style>
 </head>
 <body class="is-locked" data-opened="false">
@@ -747,7 +851,7 @@
     <div class="topbar__right">
       <span class="edition">THE EIGHTEENTH EDITION</span>
       <button class="song-btn" id="songBtn" type="button" aria-pressed="false" aria-label="播放生日歌"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="songLabel">生日歌</span></button>
-      <button class="sound" id="soundBtn" type="button" aria-pressed="true" aria-label="关闭仪式音效">SOUND <span id="soundState">ON</span></button>
+      <button class="sound" id="soundBtn" type="button" aria-pressed="true" aria-label="关闭仪式音效"><span class="sound-word">SOUND</span> <span id="soundState">ON</span></button>
     </div>
   </header>
 
@@ -879,6 +983,18 @@
   document.addEventListener('selectstart',e=>{ if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName||'')) e.preventDefault(); });
   document.addEventListener('copy',e=>e.preventDefault());
   document.addEventListener('dragstart',e=>e.preventDefault());
+  // Keep the gift-sized composition crisp: no pinch zoom, double-tap zoom or
+  // trackpad pinch. Ordinary one-finger vertical scrolling stays native.
+  for(const ev of ['gesturestart','gesturechange','gestureend']) document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+  document.addEventListener('touchmove',e=>{ if(e.touches.length>1 && e.cancelable) e.preventDefault(); },{passive:false});
+  let lastTouchEndAt=0;
+  document.addEventListener('touchend',e=>{
+    const now=Date.now(), onButton=e.target&&e.target.closest&&e.target.closest('button,a');
+    if(!onButton && now-lastTouchEndAt<=340 && e.cancelable) e.preventDefault();
+    lastTouchEndAt=now;
+  },{passive:false});
+  window.addEventListener('wheel',e=>{ if(e.ctrlKey){ e.preventDefault(); } },{passive:false});
+  window.addEventListener('contextmenu',e=>{ if(!(e.target&&e.target.closest&&e.target.closest('button'))) e.preventDefault(); });
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
   const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
