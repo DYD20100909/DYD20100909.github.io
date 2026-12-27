@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#030913">
-<title>Aurora Noël · 极光粒子圣诞树</title>
+<title>Aurora Noël · 极光星愿圣诞树</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071930'/%3E%3Cpath d='M32 7l5.4 18.6L56 32l-18.6 6.4L32 57l-6.4-18.6L6 32l19.6-6.4z' fill='%238feaff'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -43,6 +43,15 @@
   .hint{display:flex;align-items:center;gap:.7rem;margin:clamp(22px,3.4vh,36px) 0 0;font-size:.67rem;letter-spacing:.22em;color:var(--faint);font-weight:500}
   .hint i{display:block;width:16px;height:1px;background:var(--faint);opacity:.8;position:relative}
   .hint i::after{content:"";position:absolute;right:-1px;top:-2px;width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);opacity:.85}
+  .hint__keys{opacity:.55;font-size:.86em;letter-spacing:.1em}
+  @media (hover:none) and (pointer:coarse){.hint__keys{display:none}}
+  .wish{transition:color .5s ease,text-shadow .8s ease}
+  .wish.is-wishing{animation:wishGlow 1.25s cubic-bezier(.23,1,.32,1)}
+  @keyframes wishGlow{0%{color:#fff;text-shadow:0 0 24px rgba(255,222,154,.95),0 0 48px rgba(143,234,255,.5)}45%{color:#fff5d6;text-shadow:0 0 18px rgba(255,218,144,.76),0 0 46px rgba(143,234,255,.44)}100%{color:var(--ink);text-shadow:0 2px 22px rgba(0,0,0,.35)}}
+  .wish-receipt{position:fixed;z-index:12;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translate(-50%,10px) scale(.97);padding:10px 18px 10px 15px;border:1px solid rgba(255,226,164,.34);border-radius:999px;background:rgba(6,14,25,.58);color:#fff0c9;font-size:.68rem;letter-spacing:.19em;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.23,1,.32,1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.09)}
+  .wish-receipt::before{content:"✦";margin-right:9px;color:#ffdb86;text-shadow:0 0 12px #ffd274}
+  .wish-receipt.is-visible{opacity:1;transform:translate(-50%,0) scale(1)}
+  @media(max-width:600px){.wish-receipt{font-size:.59rem;letter-spacing:.12em;padding:10px 15px 10px 12px;bottom:max(12px,env(safe-area-inset-bottom))}}
   .themes{position:fixed;z-index:8;top:max(22px,env(safe-area-inset-top));right:clamp(20px,4vw,64px);display:flex;align-items:center;gap:9px;padding:8px 13px;border-radius:999px;background:rgba(6,15,26,.3);border:1px solid rgba(255,255,255,.085);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transform:translateY(-6px);transition:opacity 1.4s ease 1.3s,transform 1.4s cubic-bezier(.16,1,.3,1) 1.3s}
   .theme-label{font-family:var(--cn);font-size:.65rem;letter-spacing:.18em;color:var(--accent);margin-right:6px;white-space:nowrap;min-width:4.1em;text-align:right;opacity:.9}
   .theme-dot{appearance:none;-webkit-appearance:none;width:19px;height:19px;border-radius:50%;border:0;padding:0;margin:0;cursor:pointer;background:var(--sw);opacity:.55;position:relative;transition:transform .38s cubic-bezier(.34,1.56,.64,1),opacity .3s ease,box-shadow .35s ease;box-shadow:inset 0 1px 1px rgba(255,255,255,.35)}
@@ -87,6 +96,7 @@
     .brand,.hero,.themes,.credit,.corner-star{transition:none!important;opacity:1!important;transform:none!important}
     .hero{transform:translateY(-50%)!important} body[data-layout="stack"] .hero{transform:translate(-50%,0)!important}
     h1 .bottom{animation:none!important;background-position:38% 50%!important}
+    .wish.is-wishing{animation:none!important}.wish-receipt{transition:opacity .2s ease;transform:translate(-50%,0)}
   }
 </style>
 </head>
@@ -105,7 +115,7 @@
     <h1><span class="top">Merry</span><span class="bottom">Christmas</span></h1>
     <div class="ornament-line"><span>✦</span></div>
     <p class="wish">愿星光，落进你的愿望里</p>
-    <p class="hint"><i></i>拖动旋转 · 轻触树身许个愿</p>
+    <p class="hint"><i></i>拖动旋转 · 轻触树身，把愿望交给星光<span class="hint__keys">（空格也可以）</span></p>
   </section>
 
   <nav class="themes" aria-label="切换灯光颜色">
@@ -118,6 +128,7 @@
 
   <div class="credit">NOËL · MMXXVI</div>
   <div class="corner-star">✦ &nbsp; MADE OF STARS</div>
+  <div class="wish-receipt" id="wishReceipt" role="status" aria-live="polite"></div>
 </div>
 <div id="fallback"><div><strong>今晚的星光需要 WebGL</strong><span>请用支持 WebGL 的浏览器打开此页（Safari / Chrome / Edge）。</span></div></div>
 
@@ -347,6 +358,24 @@ for(let i=0;i<FOL;i++){
     phase:rand()*TAU, speed:0.55 + rand()*2.2, delay:0.055 + 0.52*Math.pow(h,0.9) + rand()*0.035 });
 }
 
+/* -- a fine frost-gold rim along each scalloped tier: makes the fir read as
+      soft, layered brushwork instead of one flat cone of sparks -- */
+const RIM = 1080;
+for(let i=0;i<RIM;i++){
+  const h = 1 - Math.sqrt(1 - rand());
+  const tierF = h * TIERS - Math.floor(h * TIERS);
+  const theta = rand() * TAU;
+  let rad = R * (1 - h) * (0.68 + 0.42 * Math.pow(1 - tierF, 0.9));
+  rad *= 1 + 0.052 * Math.sin(theta * 7 + h * 41);
+  rad *= 0.955 + rand() * 0.07;
+  const y = BOTTOM + h * H - 0.05 * (1 - tierF) * Math.pow(1 - h, 0.3) + (rand() - 0.5) * 0.026;
+  const s = startPoint();
+  const gold = rand() < 0.82;
+  addP({ r:Math.max(0.018,rad), t:theta, y, r0:s.r0, t0:s.t0, y0:s.y0,
+    size:0.72 + rand()*1.18, bright:0.36 + rand()*0.32, role:gold ? 5 : 6, shade:Math.pow(rand(),0.7),
+    phase:rand()*TAU, speed:0.5 + rand()*2.0, delay:0.055 + 0.52*Math.pow(h,0.9) + rand()*0.04 });
+}
+
 /* -- luminous helical garlands wrapping the tree (four interleaved strands) -- */
 const strands = [
   {role:1, phase:0.25, n:1650},
@@ -371,7 +400,7 @@ for(const st of strands){
 }
 
 /* -- glowing hand-blown ornaments -- */
-const ORNAMENTS = 104;
+const ORNAMENTS = 132;
 for(let i=0;i<ORNAMENTS;i++){
   const h = 0.055 + 0.775 * Math.pow(rand(), 1.08);
   const theta = rand() * TAU;
@@ -379,7 +408,7 @@ for(let i=0;i<ORNAMENTS;i++){
   const rad = R * (1 - h) * (1.075 + rand()*0.065);
   const s = startPoint();
   addP({ r:rad, t:theta, y, r0:s.r0, t0:s.t0, y0:s.y0,
-    size:5.2 + rand()*5.2, bright:0.72 + rand()*0.46, role:2, shade:Math.floor(rand()*4),
+    size:6.1 + rand()*6.2, bright:0.76 + rand()*0.46, role:2, shade:Math.floor(rand()*4),
     phase:rand()*TAU, speed:0.7 + rand()*1.8, delay:0.05 + 0.50*Math.pow(h,0.85) + rand()*0.045 });
 }
 
@@ -520,13 +549,23 @@ let pointerNX=0, pointerNY=0, tiltX=0, tiltY=0, hasPointer=false;
 let wishPulse=0;
 const bursts=[];
 let starScreen={x:0,y:0};
-function wishBurst(x,y){
-  const count = W<600 ? 34 : 48;
+const rings=[];
+const wishEl=document.querySelector('.wish'), wishReceipt=document.getElementById('wishReceipt');
+let wishCount=0, wishHideTimer=0, trailClock=0;
+let meteor=null, nextMeteor=2.6;
+function wishBurst(x,y,strong=false){
+  const count = Math.round((W<600 ? 34 : 48) * (strong ? 1.7 : 1));
   for(let i=0;i<count;i++){
     const a = rand()*TAU, sp = (W<600?55:80) + rand()*(W<600?160:230);
-    bursts.push({ x:x+(rand()-.5)*10, y:y+(rand()-.5)*10, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-22, life:1, decay:0.42+rand()*0.55, size:1.1+rand()*2.9, warm:rand()<0.42 });
+    bursts.push({ x:x+(rand()-.5)*10, y:y+(rand()-.5)*10, vx:Math.cos(a)*sp*(strong?1.16:1), vy:Math.sin(a)*sp-22, life:1, decay:0.42+rand()*0.55, size:1.1+rand()*2.9, warm:rand()<(strong?0.62:0.42) });
   }
+  if(!reduced) rings.push({x,y,r0:strong?18:7,life:1,strong});
   wishPulse = 1;
+  wishCount++;
+  wishEl.classList.remove('is-wishing'); void wishEl.offsetWidth; wishEl.classList.add('is-wishing');
+  wishReceipt.textContent='愿望已托付星光 · 星愿 NO.'+String(wishCount).padStart(2,'0');
+  wishReceipt.classList.add('is-visible');
+  clearTimeout(wishHideTimer); wishHideTimer=setTimeout(()=>wishReceipt.classList.remove('is-visible'),2300);
 }
 glCanvas.addEventListener('pointerdown', e => {
   if(e.button !== undefined && e.button !== 0) return;
@@ -541,9 +580,18 @@ glCanvas.addEventListener('pointermove', e => {
     pitch = Math.max(-0.08, Math.min(0.52, pitch + dy*0.0022));
   } else {
     pointerNX = (e.clientX/W - .5); pointerNY = (e.clientY/Hh - .5); hasPointer = true;
+    // A barely-there trail of gold and ice dust follows the cursor on
+    // fine-pointer devices. Touch interactions stay clean and uncluttered.
+    if(!reduced && e.pointerType !== 'touch'){
+      const now=performance.now();
+      if(now-trailClock>22){
+        trailClock=now;
+        for(let k=0;k<2;k++) bursts.push({x:e.clientX+(rand()-.5)*9,y:e.clientY+(rand()-.5)*8,vx:(rand()-.5)*19,vy:-8-rand()*19,life:1,decay:1.45+rand()*0.95,size:0.36+rand()*0.66,warm:rand()<0.58,trail:true});
+      }
+    }
   }
 });
-function endDrag(e){ if(!dragging) return; const wasMoved=pointerMoved; dragging=false; try{glCanvas.releasePointerCapture(e.pointerId);}catch(_){} if(wasMoved<7){ wishBurst(starScreen.x, starScreen.y); } }
+function endDrag(e){ if(!dragging) return; const wasMoved=pointerMoved; dragging=false; try{glCanvas.releasePointerCapture(e.pointerId);}catch(_){} if(wasMoved<7){ const d=Math.hypot(e.clientX-starScreen.x,e.clientY-starScreen.y); const onStar=d<Math.max(54,Math.min(W,Hh)*.085); wishBurst(e.clientX,e.clientY,onStar); } }
 glCanvas.addEventListener('pointerup', endDrag);
 glCanvas.addEventListener('pointercancel', e => { dragging=false; });
 glCanvas.addEventListener('pointerleave', () => { if(!dragging){ hasPointer=false; pointerNX=0; pointerNY=0; } });
@@ -562,7 +610,12 @@ function setTheme(name){
   buildSprites();
 }
 document.querySelectorAll('.theme-dot').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setTheme(b.dataset.themeName); }));
-window.addEventListener('keydown', e => { const i='1234'.indexOf(e.key); if(i>=0) setTheme(['aurora','glacier','emerald','champagne'][i]); });
+window.addEventListener('keydown', e => {
+  const i='1234'.indexOf(e.key); if(i>=0){ setTheme(['aurora','glacier','emerald','champagne'][i]); return; }
+  if(e.target===document.body && (e.key===' '||e.key==='Enter') && !e.repeat){ e.preventDefault(); wishBurst(starScreen.x,starScreen.y,true); }
+  if(e.key==='ArrowLeft'){ yawVel=Math.min(0.5,yawVel+0.035); }
+  if(e.key==='ArrowRight'){ yawVel=Math.max(-0.5,yawVel-0.035); }
+});
 setTheme('aurora');
 
 /* ------------------------------------------------------------------ */
@@ -592,6 +645,25 @@ function drawOverlay(t, introNow){
     const x=s.x*W, y=s.y*Hh, r=s.size;
     fctx.beginPath(); fctx.arc(x,y,r,0,TAU); fctx.fill();
   }
+  // now and then, a quiet shooting star crosses the far sky
+  if(!reduced){
+    if(!meteor && t>nextMeteor){
+      meteor={x:W*(.54+rand()*.42),y:Hh*(.06+rand()*.22),vx:-(W<600?230:390)-rand()*110,vy:(W<600?108:145)+rand()*55,life:1};
+      nextMeteor=t+4.4+rand()*5.8;
+    }
+    if(meteor){
+      const dt=lastDt; meteor.x+=meteor.vx*dt; meteor.y+=meteor.vy*dt; meteor.life-=dt*.7;
+      if(meteor.life<=0||meteor.x<-70||meteor.y>Hh+30){ meteor=null; }
+      else{
+        const tail=.13, tx=meteor.x-meteor.vx*tail, ty=meteor.y-meteor.vy*tail;
+        const mg=fctx.createLinearGradient(meteor.x,meteor.y,tx,ty);
+        mg.addColorStop(0,'rgba(255,248,225,'+(.95*meteor.life).toFixed(3)+')'); mg.addColorStop(.24,'rgba(185,235,255,'+(.52*meteor.life).toFixed(3)+')'); mg.addColorStop(1,'rgba(143,234,255,0)');
+        fctx.save(); fctx.strokeStyle=mg; fctx.lineWidth=1.55; fctx.lineCap='round';
+        fctx.beginPath(); fctx.moveTo(meteor.x,meteor.y); fctx.lineTo(tx,ty); fctx.stroke(); fctx.restore();
+        fctx.save(); fctx.globalAlpha=Math.min(1,meteor.life); fctx.fillStyle='rgba(255,247,221,.95)'; fctx.beginPath(); fctx.arc(meteor.x,meteor.y,1.7,0,TAU); fctx.fill(); fctx.restore();
+      }
+    }
+  }
   // snow
   const snowTime = reduced ? 0 : t;
   for(const f of snow){
@@ -604,13 +676,26 @@ function drawOverlay(t, introNow){
     fctx.drawImage(snowSprite, x-size/2, y-size/2, size, size);
   }
   fctx.globalAlpha = 1;
+  // gentle light ripples where a wish was made by touch
+  for(let i=rings.length-1;i>=0;i--){
+    const r=rings[i]; r.life -= lastDt*(r.strong?.64:1.02);
+    if(r.life<=0){ rings.splice(i,1); continue; }
+    const pr=1-r.life, rad=r.r0+pr*(r.strong?Math.min(W,Hh)*.19:Math.min(W,Hh)*.078+22);
+    fctx.save(); fctx.globalAlpha=Math.pow(r.life,1.35)*(r.strong?.72:.62);
+    fctx.strokeStyle=r.strong?'rgba(255,222,151,.96)':'rgba(188,245,255,.90)';
+    fctx.lineWidth=(r.strong?2.1:1.1)*(.55+.45*r.life);
+    fctx.beginPath(); fctx.arc(r.x,r.y,rad,0,TAU); fctx.stroke(); fctx.restore();
+  }
   // wish burst sparks
   for(let i=bursts.length-1;i>=0;i--){
     const b=bursts[i]; const dt=lastDt;
-    b.x += b.vx*dt; b.y += b.vy*dt; b.vy += 34*dt; b.vx *= Math.pow(0.985,dt*60); b.vy *= Math.pow(0.985,dt*60); b.life -= b.decay*dt;
+    b.x += b.vx*dt; b.y += b.vy*dt;
+    if(b.trail){ b.vx *= Math.pow(0.958,dt*60); b.vy -= 5*dt; }
+    else{ b.vy += 34*dt; b.vx *= Math.pow(0.985,dt*60); b.vy *= Math.pow(0.985,dt*60); }
+    b.life -= b.decay*dt;
     if(b.life<=0){ bursts.splice(i,1); continue; }
-    const s=b.size*11*(0.55+0.45*b.life);
-    fctx.globalAlpha = Math.max(0,Math.min(1,Math.pow(b.life,1.35)));
+    const s=b.trail ? b.size*16*(0.42+0.58*b.life) : b.size*11*(0.55+0.45*b.life);
+    fctx.globalAlpha = Math.max(0,Math.min(1,Math.pow(b.life,1.35)))*(b.trail?0.78:1);
     fctx.drawImage(b.warm?glowSprites.warm:glowSprites.accent, b.x-s/2, b.y-s/2, s, s);
   }
   fctx.globalAlpha = 1;
@@ -710,7 +795,7 @@ function start(){
 }
 window.addEventListener('load', start);
 if (document.readyState === 'complete') start(); else resize();
-window.__tree = { setTheme, get theme(){return themeName;}, get particleCount(){return particleCount;}, get state(){return {yaw,pitch,intro,clock,W,H: Hh,dpr,layout:body.dataset.layout};} };
+window.__tree = { setTheme, wishBurst, get theme(){return themeName;}, get particleCount(){return particleCount;}, get state(){return {yaw,pitch,intro,clock,W,H: Hh,dpr,layout:body.dataset.layout,reduced,wishCount,bursts:bursts.length,rings:rings.length,trails:bursts.filter(b=>b.trail).length,meteor:!!meteor,star:{x:starScreen.x,y:starScreen.y}};} };
 })();
 </script>
 </body>
