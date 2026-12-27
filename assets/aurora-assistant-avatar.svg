@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="38%" cy="25%" r="92%">
+      <stop offset="0" stop-color="#15356e"/>
+      <stop offset=".42" stop-color="#0b1839"/>
+      <stop offset="1" stop-color="#050716"/>
+    </radialGradient>
+    <linearGradient id="auroraA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#42e8ff" stop-opacity="0"/>
+      <stop offset=".3" stop-color="#42e8ff" stop-opacity=".9"/>
+      <stop offset=".63" stop-color="#5e7cff" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#c35cff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="auroraB" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff62b3" stop-opacity="0"/>
+      <stop offset=".38" stop-color="#a968ff" stop-opacity=".8"/>
+      <stop offset=".7" stop-color="#5c96ff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#42e8ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9fbff"/>
+      <stop offset=".23" stop-color="#51dcff"/>
+      <stop offset=".55" stop-color="#7785ff"/>
+      <stop offset=".8" stop-color="#d56dff"/>
+      <stop offset="1" stop-color="#ff8bc8"/>
+    </linearGradient>
+    <radialGradient id="orb" cx="34%" cy="25%" r="78%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
+      <stop offset=".15" stop-color="#aeeeff" stop-opacity=".4"/>
+      <stop offset=".44" stop-color="#5384ff" stop-opacity=".22"/>
+      <stop offset=".76" stop-color="#6e3dba" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#14143d" stop-opacity=".72"/>
+    </radialGradient>
+    <radialGradient id="orbShade" cx="52%" cy="58%" r="60%">
+      <stop offset="0" stop-color="#9d82ff" stop-opacity=".25"/>
+      <stop offset=".68" stop-color="#211052" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#070b21" stop-opacity=".74"/>
+    </radialGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".2" stop-color="#c5f8ff"/>
+      <stop offset=".5" stop-color="#66dfff" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#6c7dff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".44" stop-color="#e9fdff"/>
+      <stop offset=".7" stop-color="#8fe8ff"/>
+      <stop offset="1" stop-color="#b6a0ff"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset=".34" stop-color="#7be8ff" stop-opacity=".2"/>
+      <stop offset=".68" stop-color="#b18cff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#f59dff" stop-opacity=".6"/>
+    </linearGradient>
+    <clipPath id="avatarClip"><circle cx="256" cy="256" r="248"/></clipPath>
+    <filter id="blur22" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="blur2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  </defs>
+  <g clip-path="url(#avatarClip)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <!-- soft aurora ribbons in the background -->
+    <g filter="url(#blur22)">
+      <path d="M-48 155 C88 55 176 168 270 96 C360 27 454 70 550 155" fill="none" stroke="url(#auroraA)" stroke-width="62" stroke-linecap="round"/>
+      <path d="M-48 375 C80 442 176 314 284 365 C396 418 442 334 560 316" fill="none" stroke="url(#auroraB)" stroke-width="72" stroke-linecap="round"/>
+      <ellipse cx="145" cy="114" rx="86" ry="48" fill="#39c8ff" opacity=".22"/>
+      <ellipse cx="390" cy="132" rx="82" ry="52" fill="#b55cff" opacity=".21"/>
+    </g>
+    <!-- scattered stars -->
+    <g fill="#e9fbff">
+      <circle cx="105" cy="254" r="2.3" opacity=".8"/><circle cx="139" cy="306" r="1.5" opacity=".52"/>
+      <circle cx="397" cy="266" r="2.2" opacity=".75"/><circle cx="380" cy="372" r="1.5" opacity=".58"/>
+      <circle cx="124" cy="129" r="1.6" opacity=".65"/><circle cx="376" cy="100" r="1.2" opacity=".64"/>
+      <circle cx="178" cy="397" r="1.3" opacity=".55"/><circle cx="340" cy="407" r="1.8" opacity=".54"/>
+    </g>
+    <!-- tiny companion sparkles -->
+    <path d="M110 158 C111.5 171 118 177.5 131 179 C118 180.5 111.5 187 110 200 C108.5 187 102 180.5 89 179 C102 177.5 108.5 171 110 158Z" fill="#d7fdff" opacity=".9"/>
+    <path d="M405 170 C406 179 410 183 419 184 C410 185 406 189 405 198 C404 189 400 185 391 184 C400 183 404 179 405 170Z" fill="#ffd7fa" opacity=".82"/>
+    <!-- main liquid-glass orb -->
+    <circle cx="256" cy="269" r="165" fill="#07091f" opacity=".42" filter="url(#blur8)"/>
+    <circle cx="256" cy="256" r="160" fill="url(#orb)" stroke="url(#ring)" stroke-width="3.5"/>
+    <circle cx="256" cy="256" r="160" fill="url(#orbShade)"/>
+    <circle cx="256" cy="256" r="153" fill="none" stroke="url(#rim)" stroke-width="2"/>
+    <!-- inner specular arcs -->
+    <path d="M139 226 A129 129 0 0 1 294 118" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".25" filter="url(#blur2)"/>
+    <path d="M381 299 A130 130 0 0 1 262 383" fill="none" stroke="#b6a1ff" stroke-width="3" stroke-linecap="round" opacity=".3" filter="url(#blur2)"/>
+    <!-- central star-core -->
+    <circle cx="256" cy="256" r="111" fill="url(#coreGlow)" opacity=".75" filter="url(#blur8)"/>
+    <path d="M256 133 C266 206 301 242 378 254 C301 267 266 305 256 380 C246 305 211 267 134 254 C211 242 246 206 256 133Z" fill="url(#star)" filter="url(#blur8)" opacity=".55"/>
+    <path d="M256 139 C265 208 298 244 375 254 C298 266 265 304 256 374 C247 304 214 266 137 254 C214 244 247 208 256 139Z" fill="url(#star)"/>
+    <path d="M256 187 C262 232 281 251 326 256 C281 261 262 281 256 326 C250 281 231 261 186 256 C231 251 250 232 256 187Z" fill="#fff" opacity=".82"/>
+    <circle cx="256" cy="256" r="11" fill="#fff" filter="url(#blur2)"/>
+    <!-- bottom glint -->
+    <ellipse cx="256" cy="404" rx="58" ry="6" fill="#86eaff" opacity=".3" filter="url(#blur8)"/>
+  </g>
+  <circle cx="256" cy="256" r="247" fill="none" stroke="url(#rim)" stroke-width="2.2" opacity=".85"/>
+</svg>
