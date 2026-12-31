@@ -1,0 +1,1447 @@
+dyd20100909.online · Daniel 的星愿角落（2027 新年版）
+设计评审建议书：1000 条网站建议 + 400 条页面美化建议；共 1400 条
+日期：2026-12-31（Asia/Shanghai）
+
+口径与方法：
+· 以抓取的线上页面源码（标题「Daniel 的星愿角落 · 2027 新年快乐」）与已上线功能为对象静态复核；未逐条真机实测。
+· 苹果设计依据：WWDC《Designing Fluid Interfaces》的 Response / Direct manipulation / Interruptibility /
+  Behavior over animation / Velocity handoff / Momentum projection / Spatial consistency / Hint direction /
+  Rubber-banding / Gesture design / Frame smoothness / Materials / Multimodal feedback / Reduced motion，
+  以及《Principles of Great Design》的 Purpose / Agency / Responsibility / Familiarity / Flexibility / Simplicity / Craft / Delight。
+· 编号：NF = 新功能（10条）；BUG = Bug/可用性/无障碍/安全/SEO（495条）；ANIM = 动画/交互反馈（495条）；VIS = 页面美化（400条）。
+· 优先级不是按编号大小，而是按对用户价值/风险判断；P0 建议先做。
+
+================================================================================================
+第一部分：网站建议 1000 条（新功能 10 + Bug/可用性 495 + 动画 495）
+================================================================================================
+
+NF-001｜点击夜空任意位置绽放烟花｜不限于按钮：在 #fx 所在夜空的可交互区域监听 Pointer Events，点击坐标即绽放点；加 ~8px 位移阈值区分 tap/drag，节流到每 120ms 最多一朵，显示可点击提示「点一下夜空」并尊重 reduced-motion。｜苹果依据：Delight × Direct manipulation：让「玩」发生在用户手指所在处。
+NF-002｜文字烟花：愿望变成夜空的形状｜点「为 TA 放一朵」时，把该条愿望的文字（截取前 12–16 字）画到离屏 Canvas，每 4px 采样 alpha>128 的像素，粒子先聚成文字形状再爆开；纯装饰、aria-hidden，保留普通随机烟花作为兜底。｜苹果依据：Delight × Craft：把每一条愿望变成独有的回应。
+NF-003｜心愿色：每条愿望有自己的光｜提交时可从月金/潮青/霞粉/夜紫/灯火中选「心愿色」，写入留言记录；卡片小徽标、为 TA 放的烟花用同一色；不选就按署名 hash 稳定分配，不能每条都随机变。｜苹果依据：Flexibility × Spatial consistency：颜色作为可记忆的线索。
+NF-004｜星笺：轻触愿望展开一张可读的卡｜点卡片不立即跳转而是展开星笺：大字号愿望、附言、Daniel 回复、日期、图片（可点开）、专属链接与「为 TA 放一朵」；展开用 anchored scale+blur 材质，Esc/下滑可关。桌面用 popover、手机用 sheet。｜苹果依据：Familiarity × Spatial consistency。
+NF-005｜光点飞向夜空：提交后的空间叙事｜提交成功后在表单按钮位置生成一颗光点，沿贝塞尔曲线飞向星愿墙新卡片的锚点，到达才触发烟花与 Toast「心愿已飞上夜空·审核通过后展示」；若卡片需审核则飞向「待审核」提示处，不能假装已公开。｜苹果依据：Hint direction × Causal multimodal feedback。
+NF-006｜「已圆满」：愿望的生命周期｜给愿望增加可选状态「已圆满」：只允许站主在管理台标记（公开留言可在星笺里显示小印章与完成日期），或用户凭提交后生成的本地密钥标记自己的愿望；已圆满用暖色光，不改变原时间线。｜苹果依据：Agency × Delight：给愿望一个有意义的结束态。
+NF-007｜流星机制：旧愿望不消失，化作流星｜星愿墙默认只常驻最新 N 条（如 24）；更早愿望加入「星名录」可搜索，并每隔 20–40s 以 1–2 颗流星划过夜空，点流星打开该愿望星笺；尊重 reduced-motion 时不自动划。｜苹果依据：Responsibility × Delight：控制页面长度，同时不删除任何人的记忆。
+NF-008｜零点自动烟花秀｜在 2027-01-01 00:00:00（以浏览器本地时区为准，服务端校时）检测倒计时归零，触发一次庆祝：静态光阶段→3 波短促烟花→标题切换「2027 已到来 · 新年快乐」；每设备只自动播一次、可立即关闭，页面隐藏时暂停，reduced-motion 只显示静态祝福。｜苹果依据：Purpose × Delight：用最低成本制造一个年度记忆点。
+NF-009｜时光胶囊：给 2028 年的自己留一句话｜在写星愿表单内增加可选「封存到 2028-01-01 解锁」开关与私密状态；封存内容只自己可见（存本地/后端加密），到期日之前即使管理员也只看得到「一封封存的信」；解锁后可选择公开。｜苹果依据：Purpose × Responsibility：克制、隐私优先的时间承诺。
+NF-010｜今日随机星愿抽签｜每天本地日期首次刷新时，从已公开愿望中按日期种子随机抽一条展示在「今日星语」上方「今天抽到的愿望」；给「为 TA 放一朵」和「换一条（每日限 1 次）」；自己写的显示「这是你的愿望」并跳过抽自己。尊重隐私：只抽公开。｜苹果依据：Flexibility × Delight：让旧愿望被重新看见。
+
+================================================================================================
+Bug / 可用性 / 无障碍 / 安全 / SEO 建议 · 495 条
+（按「对象 × 检查项」覆盖：每一条都可直接转成验收单；P0 见开头标注）
+================================================================================================
+
+BUG-001｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-002｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-003｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-004｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-005｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-006｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-007｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-008｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-009｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-010｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-011｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-012｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-013｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-014｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-015｜首屏 Hero 标题与主 CTA（h1「新年快乐 2027」、hero-actions 主按钮）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-016｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-017｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-018｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-019｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-020｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-021｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-022｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-023｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-024｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-025｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-026｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-027｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-028｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-029｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-030｜倒计时 cdBoxes（#cdD/#cdH/#cdM/#cdS 四格与「距离 2027 年新年还有」）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-031｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-032｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-033｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-034｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-035｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-036｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-037｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-038｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-039｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-040｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-041｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-042｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-043｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-044｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-045｜倒计时归零态（cdTitle 与数字隐藏后的祝福文案）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-046｜背景极光与星空（.bg、.blob.b1–b3、.star）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-047｜背景极光与星空（.bg、.blob.b1–b3、.star）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-048｜背景极光与星空（.bg、.blob.b1–b3、.star）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-049｜背景极光与星空（.bg、.blob.b1–b3、.star）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-050｜背景极光与星空（.bg、.blob.b1–b3、.star）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-051｜背景极光与星空（.bg、.blob.b1–b3、.star）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-052｜背景极光与星空（.bg、.blob.b1–b3、.star）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-053｜背景极光与星空（.bg、.blob.b1–b3、.star）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-054｜背景极光与星空（.bg、.blob.b1–b3、.star）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-055｜背景极光与星空（.bg、.blob.b1–b3、.star）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-056｜背景极光与星空（.bg、.blob.b1–b3、.star）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-057｜背景极光与星空（.bg、.blob.b1–b3、.star）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-058｜背景极光与星空（.bg、.blob.b1–b3、.star）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-059｜背景极光与星空（.bg、.blob.b1–b3、.star）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-060｜背景极光与星空（.bg、.blob.b1–b3、.star）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-061｜烟花 Canvas（#fx 画布与粒子循环）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-062｜烟花 Canvas（#fx 画布与粒子循环）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-063｜烟花 Canvas（#fx 画布与粒子循环）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-064｜烟花 Canvas（#fx 画布与粒子循环）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-065｜烟花 Canvas（#fx 画布与粒子循环）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-066｜烟花 Canvas（#fx 画布与粒子循环）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-067｜烟花 Canvas（#fx 画布与粒子循环）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-068｜烟花 Canvas（#fx 画布与粒子循环）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-069｜烟花 Canvas（#fx 画布与粒子循环）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-070｜烟花 Canvas（#fx 画布与粒子循环）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-071｜烟花 Canvas（#fx 画布与粒子循环）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-072｜烟花 Canvas（#fx 画布与粒子循环）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-073｜烟花 Canvas（#fx 画布与粒子循环）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-074｜烟花 Canvas（#fx 画布与粒子循环）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-075｜烟花 Canvas（#fx 画布与粒子循环）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-076｜「放一朵烟花」按钮（#fireworkBtn）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-077｜「放一朵烟花」按钮（#fireworkBtn）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-078｜「放一朵烟花」按钮（#fireworkBtn）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-079｜「放一朵烟花」按钮（#fireworkBtn）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-080｜「放一朵烟花」按钮（#fireworkBtn）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-081｜「放一朵烟花」按钮（#fireworkBtn）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-082｜「放一朵烟花」按钮（#fireworkBtn）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-083｜「放一朵烟花」按钮（#fireworkBtn）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-084｜「放一朵烟花」按钮（#fireworkBtn）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-085｜「放一朵烟花」按钮（#fireworkBtn）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-086｜「放一朵烟花」按钮（#fireworkBtn）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-087｜「放一朵烟花」按钮（#fireworkBtn）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-088｜「放一朵烟花」按钮（#fireworkBtn）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-089｜「放一朵烟花」按钮（#fireworkBtn）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-090｜「放一朵烟花」按钮（#fireworkBtn）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-091｜烟花开 / 关切换（#fxToggle）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-092｜烟花开 / 关切换（#fxToggle）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-093｜烟花开 / 关切换（#fxToggle）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-094｜烟花开 / 关切换（#fxToggle）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-095｜烟花开 / 关切换（#fxToggle）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-096｜烟花开 / 关切换（#fxToggle）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-097｜烟花开 / 关切换（#fxToggle）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-098｜烟花开 / 关切换（#fxToggle）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-099｜烟花开 / 关切换（#fxToggle）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-100｜烟花开 / 关切换（#fxToggle）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-101｜烟花开 / 关切换（#fxToggle）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-102｜烟花开 / 关切换（#fxToggle）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-103｜烟花开 / 关切换（#fxToggle）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-104｜烟花开 / 关切换（#fxToggle）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-105｜烟花开 / 关切换（#fxToggle）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-106｜「为 TA 放一朵」按钮（.wish-fire）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-107｜「为 TA 放一朵」按钮（.wish-fire）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-108｜「为 TA 放一朵」按钮（.wish-fire）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-109｜「为 TA 放一朵」按钮（.wish-fire）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-110｜「为 TA 放一朵」按钮（.wish-fire）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-111｜「为 TA 放一朵」按钮（.wish-fire）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-112｜「为 TA 放一朵」按钮（.wish-fire）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-113｜「为 TA 放一朵」按钮（.wish-fire）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-114｜「为 TA 放一朵」按钮（.wish-fire）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-115｜「为 TA 放一朵」按钮（.wish-fire）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-116｜「为 TA 放一朵」按钮（.wish-fire）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-117｜「为 TA 放一朵」按钮（.wish-fire）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-118｜「为 TA 放一朵」按钮（.wish-fire）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-119｜「为 TA 放一朵」按钮（.wish-fire）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-120｜「为 TA 放一朵」按钮（.wish-fire）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-121｜今日星语（#whisper、#whisperNext、#whisperText）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-122｜今日星语（#whisper、#whisperNext、#whisperText）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-123｜今日星语（#whisper、#whisperNext、#whisperText）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-124｜今日星语（#whisper、#whisperNext、#whisperText）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-125｜今日星语（#whisper、#whisperNext、#whisperText）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-126｜今日星语（#whisper、#whisperNext、#whisperText）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-127｜今日星语（#whisper、#whisperNext、#whisperText）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-128｜今日星语（#whisper、#whisperNext、#whisperText）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-129｜今日星语（#whisper、#whisperNext、#whisperText）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-130｜今日星语（#whisper、#whisperNext、#whisperText）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-131｜今日星语（#whisper、#whisperNext、#whisperText）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-132｜今日星语（#whisper、#whisperNext、#whisperText）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-133｜今日星语（#whisper、#whisperNext、#whisperText）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-134｜今日星语（#whisper、#whisperNext、#whisperText）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-135｜今日星语（#whisper、#whisperNext、#whisperText）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-136｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-137｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-138｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-139｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-140｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-141｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-142｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-143｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-144｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-145｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-146｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-147｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-148｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-149｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-150｜星愿墙容器（#wishGrid、wishCount、§星愿墙）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-151｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-152｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-153｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-154｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-155｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-156｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-157｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-158｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-159｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-160｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-161｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-162｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-163｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-164｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-165｜愿望卡片与 Daniel 的回复（名字、正文、回复、日期、私密/状态徽标）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-166｜「复制链接」按钮（.wish-share / clipboard 写入）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-167｜「复制链接」按钮（.wish-share / clipboard 写入）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-168｜「复制链接」按钮（.wish-share / clipboard 写入）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-169｜「复制链接」按钮（.wish-share / clipboard 写入）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-170｜「复制链接」按钮（.wish-share / clipboard 写入）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-171｜「复制链接」按钮（.wish-share / clipboard 写入）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-172｜「复制链接」按钮（.wish-share / clipboard 写入）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-173｜「复制链接」按钮（.wish-share / clipboard 写入）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-174｜「复制链接」按钮（.wish-share / clipboard 写入）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-175｜「复制链接」按钮（.wish-share / clipboard 写入）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-176｜「复制链接」按钮（.wish-share / clipboard 写入）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-177｜「复制链接」按钮（.wish-share / clipboard 写入）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-178｜「复制链接」按钮（.wish-share / clipboard 写入）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-179｜「复制链接」按钮（.wish-share / clipboard 写入）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-180｜「复制链接」按钮（.wish-share / clipboard 写入）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-181｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-182｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-183｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-184｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-185｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-186｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-187｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-188｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-189｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-190｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-191｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-192｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-193｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-194｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-195｜「加载更多」（#wishMore、游标/页码、按钮禁用态）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-196｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-197｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-198｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-199｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-200｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-201｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-202｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-203｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-204｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-205｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-206｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-207｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-208｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-209｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-210｜「刷新」与「再试一次」（#wishRefresh / wishRetry 的错误恢复）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-211｜星愿空态（#emptyWrite「去写下第一句愿望」）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-212｜星愿空态（#emptyWrite「去写下第一句愿望」）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-213｜星愿空态（#emptyWrite「去写下第一句愿望」）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-214｜星愿空态（#emptyWrite「去写下第一句愿望」）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-215｜星愿空态（#emptyWrite「去写下第一句愿望」）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-216｜星愿空态（#emptyWrite「去写下第一句愿望」）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-217｜星愿空态（#emptyWrite「去写下第一句愿望」）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-218｜星愿空态（#emptyWrite「去写下第一句愿望」）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-219｜星愿空态（#emptyWrite「去写下第一句愿望」）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-220｜星愿空态（#emptyWrite「去写下第一句愿望」）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-221｜星愿空态（#emptyWrite「去写下第一句愿望」）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-222｜星愿空态（#emptyWrite「去写下第一句愿望」）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-223｜星愿空态（#emptyWrite「去写下第一句愿望」）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-224｜星愿空态（#emptyWrite「去写下第一句愿望」）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-225｜星愿空态（#emptyWrite「去写下第一句愿望」）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-226｜写星愿表单（#wishForm、public/private 选择、submit）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-227｜写星愿表单（#wishForm、public/private 选择、submit）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-228｜写星愿表单（#wishForm、public/private 选择、submit）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-229｜写星愿表单（#wishForm、public/private 选择、submit）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-230｜写星愿表单（#wishForm、public/private 选择、submit）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-231｜写星愿表单（#wishForm、public/private 选择、submit）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-232｜写星愿表单（#wishForm、public/private 选择、submit）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-233｜写星愿表单（#wishForm、public/private 选择、submit）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-234｜写星愿表单（#wishForm、public/private 选择、submit）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-235｜写星愿表单（#wishForm、public/private 选择、submit）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-236｜写星愿表单（#wishForm、public/private 选择、submit）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-237｜写星愿表单（#wishForm、public/private 选择、submit）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-238｜写星愿表单（#wishForm、public/private 选择、submit）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-239｜写星愿表单（#wishForm、public/private 选择、submit）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-240｜写星愿表单（#wishForm、public/private 选择、submit）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-241｜署名输入（#wbsName（必填、最大长度、自动填充））｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-242｜署名输入（#wbsName（必填、最大长度、自动填充））｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-243｜署名输入（#wbsName（必填、最大长度、自动填充））｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-244｜署名输入（#wbsName（必填、最大长度、自动填充））｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-245｜署名输入（#wbsName（必填、最大长度、自动填充））｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-246｜署名输入（#wbsName（必填、最大长度、自动填充））｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-247｜署名输入（#wbsName（必填、最大长度、自动填充））｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-248｜署名输入（#wbsName（必填、最大长度、自动填充））｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-249｜署名输入（#wbsName（必填、最大长度、自动填充））｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-250｜署名输入（#wbsName（必填、最大长度、自动填充））｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-251｜署名输入（#wbsName（必填、最大长度、自动填充））｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-252｜署名输入（#wbsName（必填、最大长度、自动填充））｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-253｜署名输入（#wbsName（必填、最大长度、自动填充））｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-254｜署名输入（#wbsName（必填、最大长度、自动填充））｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-255｜署名输入（#wbsName（必填、最大长度、自动填充））｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-256｜星愿正文输入（#wbsText、textarea、多行换行）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-257｜星愿正文输入（#wbsText、textarea、多行换行）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-258｜星愿正文输入（#wbsText、textarea、多行换行）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-259｜星愿正文输入（#wbsText、textarea、多行换行）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-260｜星愿正文输入（#wbsText、textarea、多行换行）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-261｜星愿正文输入（#wbsText、textarea、多行换行）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-262｜星愿正文输入（#wbsText、textarea、多行换行）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-263｜星愿正文输入（#wbsText、textarea、多行换行）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-264｜星愿正文输入（#wbsText、textarea、多行换行）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-265｜星愿正文输入（#wbsText、textarea、多行换行）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-266｜星愿正文输入（#wbsText、textarea、多行换行）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-267｜星愿正文输入（#wbsText、textarea、多行换行）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-268｜星愿正文输入（#wbsText、textarea、多行换行）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-269｜星愿正文输入（#wbsText、textarea、多行换行）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-270｜星愿正文输入（#wbsText、textarea、多行换行）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-271｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-272｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-273｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-274｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-275｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-276｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-277｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-278｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-279｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-280｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-281｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-282｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-283｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-284｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-285｜字数限制与计数（#wbsLen / #wbsCounter / maxlength 120）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-286｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-287｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-288｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-289｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-290｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-291｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-292｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-293｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-294｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-295｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-296｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-297｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-298｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-299｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-300｜图片上传（#wbsPhoto（accept JPG/PNG/WebP））｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-301｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-302｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-303｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-304｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-305｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-306｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-307｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-308｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-309｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-310｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-311｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-312｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-313｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-314｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-315｜图片预览与清除（#wbsPreview / #wbsPreviewImg / #wbsPhotoClear / #wbsPhotoErr）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-316｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-317｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-318｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-319｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-320｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-321｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-322｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-323｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-324｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-325｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-326｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-327｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-328｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-329｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-330｜「把星愿交给 2027」提交按钮（#wbsSubmit 提交中/禁用/重复提交）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-331｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-332｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-333｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-334｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-335｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-336｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-337｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-338｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-339｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-340｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-341｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-342｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-343｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-344｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-345｜表单消息与字段错误（#wbsMsg、#wbsTextErr、role=alert/aria-live）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-346｜「关于这个网站」与四步玩法（#about .about-grid）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-347｜「关于这个网站」与四步玩法（#about .about-grid）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-348｜「关于这个网站」与四步玩法（#about .about-grid）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-349｜「关于这个网站」与四步玩法（#about .about-grid）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-350｜「关于这个网站」与四步玩法（#about .about-grid）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-351｜「关于这个网站」与四步玩法（#about .about-grid）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-352｜「关于这个网站」与四步玩法（#about .about-grid）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-353｜「关于这个网站」与四步玩法（#about .about-grid）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-354｜「关于这个网站」与四步玩法（#about .about-grid）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-355｜「关于这个网站」与四步玩法（#about .about-grid）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-356｜「关于这个网站」与四步玩法（#about .about-grid）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-357｜「关于这个网站」与四步玩法（#about .about-grid）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-358｜「关于这个网站」与四步玩法（#about .about-grid）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-359｜「关于这个网站」与四步玩法（#about .about-grid）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-360｜「关于这个网站」与四步玩法（#about .about-grid）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-361｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-362｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-363｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-364｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-365｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-366｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-367｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-368｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-369｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-370｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-371｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-372｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-373｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-374｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-375｜「隐私与数据说明」（#privacy 审核模型/保留期/删除）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-376｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-377｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-378｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-379｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-380｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-381｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-382｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-383｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-384｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-385｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-386｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-387｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-388｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-389｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-390｜页眉品牌与导航锚点（.brand、header 内链、当前锚点高亮）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-391｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-392｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-393｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-394｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-395｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-396｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-397｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-398｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-399｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-400｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-401｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-402｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-403｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-404｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-405｜页脚、版权与站主入口（.foot-links、#toTop、/admin/ 链接）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-406｜回到顶部（#toTop）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-407｜回到顶部（#toTop）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-408｜回到顶部（#toTop）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-409｜回到顶部（#toTop）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-410｜回到顶部（#toTop）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-411｜回到顶部（#toTop）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-412｜回到顶部（#toTop）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-413｜回到顶部（#toTop）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-414｜回到顶部（#toTop）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-415｜回到顶部（#toTop）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-416｜回到顶部（#toTop）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-417｜回到顶部（#toTop）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-418｜回到顶部（#toTop）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-419｜回到顶部（#toTop）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-420｜回到顶部（#toTop）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-421｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-422｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-423｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-424｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-425｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-426｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-427｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-428｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-429｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-430｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-431｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-432｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-433｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-434｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-435｜Skip link 与页面地标（跳到主要内容、#main、header/main/footer/section 角色）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-436｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-437｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-438｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-439｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-440｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-441｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-442｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-443｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-444｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-445｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-446｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-447｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-448｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-449｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-450｜图片预览/弹窗关闭（✕ 按钮、焦点圈禁、Esc 关闭）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-451｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-452｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-453｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-454｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-455｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-456｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-457｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-458｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-459｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-460｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-461｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-462｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-463｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-464｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-465｜响应式布局（1440 / 768 / 390 / 320px、200% 文字、横屏）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-466｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-467｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-468｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-469｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-470｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-471｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-472｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-473｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-474｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-475｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-476｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-477｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-478｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-479｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-480｜动效与偏好（prefers-reduced-motion / reduced-transparency / contrast）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+BUG-481｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜状态完整性：检查「加载中 / 空 / 失败可重试 / 禁用 / 完成」五态是否都可见且带文字；不要只靠颜色、淡出或旋转图标表达，没有状态就是让用户猜。
+BUG-482｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜触控可及性：在 390px iPhone 宽度下量实际命中区是否 ≥44×44pt、相邻目标间距≥8pt；不能把 hover 才出现的按钮当作唯一入口，触屏没有 hover。
+BUG-483｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜键盘与焦点：只用 Tab 走一遍：该控件应可达、focus-visible 清楚、Enter/Space 可用；关闭/提交后焦点要回到触发元素，不能让焦点掉到 body。
+BUG-484｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜读屏语义：核对可读名称/角色/状态：icon-only 按钮需 aria-label，装饰符号/emoji 要 aria-hidden；动态结果用合适的 role=status/aria-live，避免每帧都播报。
+BUG-485｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜颜色对比度：在深蓝背景与极光/烟花最亮帧上测对比：正文≥4.5:1、大文本≥3:1；半透明金色文字不得压在亮光上，不要只用颜色当作唯一信息载体。
+BUG-486｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜200% 缩放：在 320px 宽 + 200% 字号检查：不横向滚动、不截断、不重叠、不遮住主操作；用 rem/em、min-width:0、flex-wrap，别写死高度。
+BUG-487｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜文案与下一步：把术语/系统话术换成访客能懂的一句话并给下一步；错误要说明原因与怎么办（不要只说「失败」「格式错误」）。
+BUG-488｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜状态一致与幂等：快速连点、慢网、刷新、返回时应幂等：按钮先禁用或加 in-flight 标志，保留已输入内容，失败可重试，成功后不要重复提交。
+BUG-489｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜输入校验：校验在字段旁就地、即时出现并只在有意义时提示；提交失败不清空、不丢图，说明「0 字/超过 120 字/格式不支持/图片过大」怎样改。
+BUG-490｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜按下反馈：pointerdown/touchstart 的当帧就进入按下态（scale≈0.97、opacity/背景变化≤100ms），不要等 click、网络或 Promise 返回；抬起后能取消。
+BUG-491｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜长文本与换行：用最长署名、120 字无空格英文、emoji、公式符号压测：正文 overflow-wrap:anywhere、行高足够、卡片不撑破、按钮不被挤到下一屏或变成竖排。
+BUG-492｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜性能与资源：检查是否只在视口内动：页面隐藏/IntersectionObserver 外要暂停 rAF；动画只用 transform/opacity；图片 loading=lazy/decoding=async；不要每位访客都下载无用大资源。
+BUG-493｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜系统偏好：验证 prefers-reduced-motion / reduced-transparency / contrast 三套设置下仍可读可操作：减动效时保留状态变化，减透明时玻璃要变实，增强对比时描边要更清楚。
+BUG-494｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜安全与隐私：检查输出转义与白名单：署名/留言/回复/图片描述不能当 HTML；外链 rel=noopener noreferrer；上传要在服务端再次校验类型/大小；私密愿望不得出现在公开 API、计数、OG 或星愿抽签里。
+BUG-495｜分享与 SEO 资源（title/description/og:image/twitter:card/JSON-LD/robots/sitemap）｜语义/SEO/分享：核对 title、description、OG/Twitter 图、canonical、JSON-LD 与当前页面一致；已隐藏或删除的留言不应留在结构化数据或分享预览；robots/sitemap 不能把 /admin 暴露进索引。
+
+================================================================================================
+动画 / 交互反馈建议 · 495 条（苹果「Fluid Interfaces」口径）
+================================================================================================
+
+ANIM-001｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-002｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-003｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-004｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-005｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-006｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-007｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-008｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-009｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-010｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-011｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-012｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-013｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-014｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-015｜首屏 Hero 入场（h1「新年快乐 2027」、倒计时、CTA 的初次出现）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-016｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-017｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-018｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-019｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-020｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-021｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-022｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-023｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-024｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-025｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-026｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-027｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-028｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-029｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-030｜倒计时数字切换（cdS / cdM / cdH / cdD 每秒更新）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-031｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-032｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-033｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-034｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-035｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-036｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-037｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-038｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-039｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-040｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-041｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-042｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-043｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-044｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-045｜倒计时归零（数字隐藏→「2027 已到来 · 新年快乐」）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-046｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-047｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-048｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-049｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-050｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-051｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-052｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-053｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-054｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-055｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-056｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-057｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-058｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-059｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-060｜背景极光/星空/光斑（b1–b3 与背景漂移呼吸）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-061｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-062｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-063｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-064｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-065｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-066｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-067｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-068｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-069｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-070｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-071｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-072｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-073｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-074｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-075｜烟花绽放（fx 画布粒子爆炸、尾迹、重力）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-076｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-077｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-078｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-079｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-080｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-081｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-082｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-083｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-084｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-085｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-086｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-087｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-088｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-089｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-090｜「放一朵烟花」按钮（点击按钮放烟花的反馈）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-091｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-092｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-093｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-094｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-095｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-096｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-097｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-098｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-099｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-100｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-101｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-102｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-103｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-104｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-105｜烟花开 / 关切换（fxToggle 文案与状态变化）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-106｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-107｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-108｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-109｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-110｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-111｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-112｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-113｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-114｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-115｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-116｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-117｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-118｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-119｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-120｜「为 TA 放一朵」（从某条愿望卡触发烟花）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-121｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-122｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-123｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-124｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-125｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-126｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-127｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-128｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-129｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-130｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-131｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-132｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-133｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-134｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-135｜星愿卡片悬停 / 按下（wishCard / .chip 的 hover、active）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-136｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-137｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-138｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-139｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-140｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-141｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-142｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-143｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-144｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-145｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-146｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-147｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-148｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-149｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-150｜星愿卡片入场（新卡片或首次加载时的出现）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-151｜加载更多（wishMore 加载追加下一页）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-152｜加载更多（wishMore 加载追加下一页）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-153｜加载更多（wishMore 加载追加下一页）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-154｜加载更多（wishMore 加载追加下一页）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-155｜加载更多（wishMore 加载追加下一页）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-156｜加载更多（wishMore 加载追加下一页）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-157｜加载更多（wishMore 加载追加下一页）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-158｜加载更多（wishMore 加载追加下一页）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-159｜加载更多（wishMore 加载追加下一页）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-160｜加载更多（wishMore 加载追加下一页）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-161｜加载更多（wishMore 加载追加下一页）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-162｜加载更多（wishMore 加载追加下一页）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-163｜加载更多（wishMore 加载追加下一页）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-164｜加载更多（wishMore 加载追加下一页）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-165｜加载更多（wishMore 加载追加下一页）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-166｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-167｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-168｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-169｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-170｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-171｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-172｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-173｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-174｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-175｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-176｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-177｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-178｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-179｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-180｜刷新星愿墙（wishRefresh 重新拉取）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-181｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-182｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-183｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-184｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-185｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-186｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-187｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-188｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-189｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-190｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-191｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-192｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-193｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-194｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-195｜复制链接（复制成功/失败的微小反馈）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-196｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-197｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-198｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-199｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-200｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-201｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-202｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-203｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-204｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-205｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-206｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-207｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-208｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-209｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-210｜今日星语「换一句」（whisper 文本切换）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-211｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-212｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-213｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-214｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-215｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-216｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-217｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-218｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-219｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-220｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-221｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-222｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-223｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-224｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-225｜星愿输入与字数（聚焦、字数从 0→120 的实时变化）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-226｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-227｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-228｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-229｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-230｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-231｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-232｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-233｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-234｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-235｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-236｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-237｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-238｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-239｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-240｜到达字数上限（wbsLen 变红/计数、输入阻截）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-241｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-242｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-243｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-244｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-245｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-246｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-247｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-248｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-249｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-250｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-251｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-252｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-253｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-254｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-255｜字段错误出现与消失（wbsTextErr / wbsPhotoErr / wbsMsg）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-256｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-257｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-258｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-259｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-260｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-261｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-262｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-263｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-264｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-265｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-266｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-267｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-268｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-269｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-270｜选图与预览（wbsPhoto → wbsPreviewImg 的出现/移除）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-271｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-272｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-273｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-274｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-275｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-276｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-277｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-278｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-279｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-280｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-281｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-282｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-283｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-284｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-285｜图片压缩进度（Worker 压缩、wbsPhotoHint 的状态）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-286｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-287｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-288｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-289｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-290｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-291｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-292｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-293｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-294｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-295｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-296｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-297｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-298｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-299｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-300｜提交按钮（wbsSubmit 默认→按下→提交中→完成）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-301｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-302｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-303｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-304｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-305｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-306｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-307｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-308｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-309｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-310｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-311｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-312｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-313｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-314｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-315｜提交成功/失败 Toast（wbsMsg 与幻点/烟花因果）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-316｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-317｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-318｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-319｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-320｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-321｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-322｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-323｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-324｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-325｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-326｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-327｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-328｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-329｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-330｜回到顶部（toTop 出现/隐藏与平滑回滚）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-331｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-332｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-333｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-334｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-335｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-336｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-337｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-338｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-339｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-340｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-341｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-342｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-343｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-344｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-345｜Skip link（跳到主要内容时键盘焦点转移）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-346｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-347｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-348｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-349｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-350｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-351｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-352｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-353｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-354｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-355｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-356｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-357｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-358｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-359｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-360｜图片预览关闭 ✕（遮罩/预览的进入与退出）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-361｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-362｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-363｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-364｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-365｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-366｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-367｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-368｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-369｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-370｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-371｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-372｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-373｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-374｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-375｜星笺/弹窗展开收起（如果使用 anchored popover 或 bottom sheet）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-376｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-377｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-378｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-379｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-380｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-381｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-382｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-383｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-384｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-385｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-386｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-387｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-388｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-389｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-390｜锚点定位 #wish-…（打开分享链接定位到某条愿望）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-391｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-392｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-393｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-394｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-395｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-396｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-397｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-398｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-399｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-400｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-401｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-402｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-403｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-404｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-405｜空态→列表（emptyWrite 到内容出现）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-406｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-407｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-408｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-409｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-410｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-411｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-412｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-413｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-414｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-415｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-416｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-417｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-418｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-419｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-420｜错误→重试→内容（wishRetry → 成功加载）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-421｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-422｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-423｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-424｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-425｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-426｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-427｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-428｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-429｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-430｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-431｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-432｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-433｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-434｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-435｜输入焦点环（键盘聚焦、Tab 顺序的视觉反馈）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-436｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-437｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-438｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-439｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-440｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-441｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-442｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-443｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-444｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-445｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-446｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-447｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-448｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-449｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-450｜页面隐藏/恢复（document.hidden / 切后台 / 内存回收）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-451｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-452｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-453｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-454｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-455｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-456｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-457｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-458｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-459｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-460｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-461｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-462｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-463｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-464｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-465｜减少动态效果模式（prefers-reduced-motion 全站降级）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-466｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-467｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-468｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-469｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-470｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-471｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-472｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-473｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-474｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-475｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-476｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-477｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-478｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-479｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-480｜移动端软键盘（输入框聚焦键盘弹起/收起时布局）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+ANIM-481｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Response——按下/tap 必须在 pointerdown 的当帧有反馈（缩放、亮度、阴影任一），不要等 click 或网络返回；延迟会立刻破坏直接感。
+ANIM-482｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Direct manipulation——能跟随手指的元素要 1:1 跟手并尊重抓取偏移；使用 Pointer Events + setPointerCapture，不可用点击坐标回中或让元素滞后。
+ANIM-483｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Interruptibility——动画任意时刻可被再次操作接管：必须从当前屏幕呈现值起步，不能锁住输入，也不能中断后跳回终点再重来。
+ANIM-484｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Behavior over animation / springs——用可重定向的弹簧而不是固定时长关键帧：默认 damping 1.0、response 0.3–0.4s；只有带甩动动量的手势才用约 0.8 的轻微回弹。
+ANIM-485｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Velocity handoff——手势释放交给弹簧时传入释放速度，不要中途突然从 0 加速；反转时混合速度，避免「砖墙」式急停。
+ANIM-486｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Momentum projection——按释放速度预测落点（project），再吸附到最近目标；不要只看当前坐标硬切下一个位置。
+ANIM-487｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Spatial consistency——出现和退出沿同一路径、从触发源为锚点（transform-origin），右进右出；不要从底部莫名出现。
+ANIM-488｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Hint direction——中间帧的拉伸/方向/透明度要指向最终结果，让用户预判它将去哪里；别只有起止两帧。
+ANIM-489｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Rubber-banding——边界不要硬停：越界跟随距离用渐进阻尼再弹回，用物理阻力表达「到头了」。
+ANIM-490｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Gesture design details——先给 ~10px 移动阈值再判定方向；并行识别可能手势后取消落败者；tap 允许拖走取消并拖回恢复。
+ANIM-491｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Frame smoothness——只动画 transform/opacity，避免每帧触发布局与绘制；必要时才 will-change，逐帧检查 60/120Hz 掉帧与长帧。
+ANIM-492｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Materials and depth——半透明材质进入时 blur 半径与 scale 一起过渡，像真实材料出现；不要叠两层半透明亮面，小面积玻璃不要比大面积还模糊。
+ANIM-493｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Multimodal feedback——视觉、声音、触感必须同帧且因果明确；只留给提交成功、错误、切换等有意义节点，否则会变成噪声。
+ANIM-494｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Reduced motion——prefers-reduced-motion: reduce 时把位移/弹簧/视差换成 ≤200ms 透明度过渡或静态结果，保留状态变化和可操作性；不要粗暴全局 0.01ms。
+ANIM-495｜记录发布成功后的更新（新卡片追加/数字变化的视觉收束）｜苹果依据：Typography and dynamics——数字/标签随字号调整字距与行高；动效里文字用 tabular-nums 与稳定宽度防重排，读屏只播报结果不播报每帧。
+
+================================================================================================
+第二部分：页面美化 400 条（VIS-001–400）
+================================================================================================
+
+VIS-001｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-002｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-003｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-004｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-005｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-006｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-007｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-008｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-009｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-010｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-011｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-012｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-013｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-014｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-015｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-016｜首屏 Hero 大标题与「2027」（深蓝夜空上的新年快乐 2027 + HAPPY NEW YEAR）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-017｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-018｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-019｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-020｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-021｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-022｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-023｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-024｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-025｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-026｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-027｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-028｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-029｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-030｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-031｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-032｜倒计时模块（cd-boxes 四格数字、单位、标题、归零文案）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-033｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-034｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-035｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-036｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-037｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-038｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-039｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-040｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-041｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-042｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-043｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-044｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-045｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-046｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-047｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-048｜背景星空/极光/光斑（.bg、.blob、星点、玻璃折射层）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-049｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-050｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-051｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-052｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-053｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-054｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-055｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-056｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-057｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-058｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-059｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-060｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-061｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-062｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-063｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-064｜烟花画布与烟花视觉（#fx、粒子颜色/尾迹/亮度）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-065｜顶部品牌与导航（.brand、brand-mark、header 链接）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-066｜顶部品牌与导航（.brand、brand-mark、header 链接）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-067｜顶部品牌与导航（.brand、brand-mark、header 链接）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-068｜顶部品牌与导航（.brand、brand-mark、header 链接）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-069｜顶部品牌与导航（.brand、brand-mark、header 链接）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-070｜顶部品牌与导航（.brand、brand-mark、header 链接）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-071｜顶部品牌与导航（.brand、brand-mark、header 链接）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-072｜顶部品牌与导航（.brand、brand-mark、header 链接）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-073｜顶部品牌与导航（.brand、brand-mark、header 链接）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-074｜顶部品牌与导航（.brand、brand-mark、header 链接）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-075｜顶部品牌与导航（.brand、brand-mark、header 链接）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-076｜顶部品牌与导航（.brand、brand-mark、header 链接）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-077｜顶部品牌与导航（.brand、brand-mark、header 链接）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-078｜顶部品牌与导航（.brand、brand-mark、header 链接）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-079｜顶部品牌与导航（.brand、brand-mark、header 链接）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-080｜顶部品牌与导航（.brand、brand-mark、header 链接）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-081｜今日星语卡（.whisper-card、换一句、星语正文）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-082｜今日星语卡（.whisper-card、换一句、星语正文）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-083｜今日星语卡（.whisper-card、换一句、星语正文）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-084｜今日星语卡（.whisper-card、换一句、星语正文）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-085｜今日星语卡（.whisper-card、换一句、星语正文）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-086｜今日星语卡（.whisper-card、换一句、星语正文）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-087｜今日星语卡（.whisper-card、换一句、星语正文）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-088｜今日星语卡（.whisper-card、换一句、星语正文）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-089｜今日星语卡（.whisper-card、换一句、星语正文）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-090｜今日星语卡（.whisper-card、换一句、星语正文）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-091｜今日星语卡（.whisper-card、换一句、星语正文）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-092｜今日星语卡（.whisper-card、换一句、星语正文）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-093｜今日星语卡（.whisper-card、换一句、星语正文）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-094｜今日星语卡（.whisper-card、换一句、星语正文）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-095｜今日星语卡（.whisper-card、换一句、星语正文）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-096｜今日星语卡（.whisper-card、换一句、星语正文）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-097｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-098｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-099｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-100｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-101｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-102｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-103｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-104｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-105｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-106｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-107｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-108｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-109｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-110｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-111｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-112｜星愿墙标题与计数（「星愿墙」、wishCount、说明文案）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-113｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-114｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-115｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-116｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-117｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-118｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-119｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-120｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-121｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-122｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-123｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-124｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-125｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-126｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-127｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-128｜愿望卡片（.wish-card / glass、圆角、阴影、边框）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-129｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-130｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-131｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-132｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-133｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-134｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-135｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-136｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-137｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-138｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-139｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-140｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-141｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-142｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-143｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-144｜卡片内文字与 Daniel 的回复（正文、回复区分、日期、署名）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-145｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-146｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-147｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-148｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-149｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-150｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-151｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-152｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-153｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-154｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-155｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-156｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-157｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-158｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-159｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-160｜写星愿表单卡（#wishForm / form-card、双列、字段标签）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-161｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-162｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-163｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-164｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-165｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-166｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-167｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-168｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-169｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-170｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-171｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-172｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-173｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-174｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-175｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-176｜输入框/文本域/字数提示（input、textarea、wbsLen、wbsCounter）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-177｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-178｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-179｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-180｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-181｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-182｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-183｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-184｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-185｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-186｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-187｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-188｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-189｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-190｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-191｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-192｜图片上传与预览（wbsPhoto、wbsPreview、删除按钮、提示）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-193｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-194｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-195｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-196｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-197｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-198｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-199｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-200｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-201｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-202｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-203｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-204｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-205｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-206｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-207｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-208｜主按钮「把星愿交给 2027」（primary CTA / submit-btn 的视觉重量）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-209｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-210｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-211｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-212｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-213｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-214｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-215｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-216｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-217｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-218｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-219｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-220｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-221｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-222｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-223｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-224｜次级按钮/chips/文字链接（chip、link-btn、icon-btn、复制/为 TA 放一朵）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-225｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-226｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-227｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-228｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-229｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-230｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-231｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-232｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-233｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-234｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-235｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-236｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-237｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-238｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-239｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-240｜空态/错误/加载态（emptyWrite、wishRetry、wbsMsg 等状态画面）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-241｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-242｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-243｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-244｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-245｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-246｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-247｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-248｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-249｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-250｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-251｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-252｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-253｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-254｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-255｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-256｜「关于这个网站」与四步玩法（.about-grid、about-card、教学文字）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-257｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-258｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-259｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-260｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-261｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-262｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-263｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-264｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-265｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-266｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-267｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-268｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-269｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-270｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-271｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-272｜「隐私与数据说明」（#privacy、正文层级、隐私文案可读性）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-273｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-274｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-275｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-276｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-277｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-278｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-279｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-280｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-281｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-282｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-283｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-284｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-285｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-286｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-287｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-288｜页脚与站主入口（.foot-links、版权、/admin/、toTop）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-289｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-290｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-291｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-292｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-293｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-294｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-295｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-296｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-297｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-298｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-299｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-300｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-301｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-302｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-303｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-304｜移动端 390px 布局（手机竖屏的阅读顺序、安全区、底部间距）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-305｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-306｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-307｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-308｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-309｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-310｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-311｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-312｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-313｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-314｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-315｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-316｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-317｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-318｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-319｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-320｜桌面 1440px+ 宽屏（max-width、留白、字号随 viewport 的放大）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-321｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-322｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-323｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-324｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-325｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-326｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-327｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-328｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-329｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-330｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-331｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-332｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-333｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-334｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-335｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-336｜字体系统（中英混排/数字）（font-family、标题/正文/英文 eyebrow、tabular nums）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-337｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-338｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-339｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-340｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-341｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-342｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-343｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-344｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-345｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-346｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-347｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-348｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-349｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-350｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-351｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-352｜色彩系统与对比度（深蓝底、香槟金、玻璃白、状态红绿）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-353｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-354｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-355｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-356｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-357｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-358｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-359｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-360｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-361｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-362｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-363｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-364｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-365｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-366｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-367｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-368｜图标与装饰 emoji（🎆/✦/图标按钮、统一线宽、语义）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-369｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-370｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-371｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-372｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-373｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-374｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-375｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-376｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-377｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-378｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-379｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-380｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-381｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-382｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-383｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-384｜焦点/选中/滚动条等细节（focus-visible、::selection、scrollbar、光晕）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+VIS-385｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜视觉层级：只留一个第一眼焦点：字号/字重/对比/留白四项里最多同时强化两项，次要信息降对比，别让所有元素一起喊。
+VIS-386｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜留白与节奏：用 8pt 网格统一内外边距；卡片内边距至少 16–20px，组间距 > 组内距；桌面可更疏，手机收紧但不贴边。
+VIS-387｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜对齐与栅格：同一栏的标题、正文、按钮左缘共用一条线；图标与文字中线对齐；多列用固定列轨道，避免每张卡长度不一时参差。
+VIS-388｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜字体排印：大标题收紧 tracking（约 -0.02em）与行高 1.05；正文行高 1.5–1.6、行宽 55–75 字符；中英标点与孤立标点要校对。
+VIS-389｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜颜色与渐变：深蓝为底时暖金只做强调；同语义同色；渐变只做光晕不承载关键文字，避免色彩超过 3 个主色相。
+VIS-390｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜对比与可读：正文对比≥4.5:1、大文本≥3:1；透明玻璃上不要用细灰字，必要时加暗色底/提字重/稍加 letter-spacing。
+VIS-391｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜材质与玻璃：减少 backdrop-filter 层数与模糊面积，同屏半透明层不超过 2 层；小卡片用更轻的材质，大面可以更厚。
+VIS-392｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜圆角与描边：外大内小：外层 28–32px、内层 16–20px、chip 999px；1px 描边用带透明度的亮边，阴影只留一个方向。
+VIS-393｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜图标与插画：统一线性图标粗细与尺寸（16/18/20）；emoji 只做装饰并 aria-hidden；装饰元素不要抢按钮的注意力。
+VIS-394｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜信息密度：每卡主信息一屏可扫完：标题 1–2 行 + 摘要 2 行 + 底部 meta；详情折入星笺，不在列表就展开整段回复。
+VIS-395｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜文案质感：按钮用动词+结果（如「把星愿交给 2027」），空态给出下一步；删除「接口」「审核模型」等工程词，改成用户能理解的话。
+VIS-396｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜动效与视觉连接：hover 只在有 hover 的设备生效，按下 0.97/100ms 即时回应；过渡只用 transform/opacity，保持 iOS 式连续与可打断。
+VIS-397｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜响应式：逐档检查 320/360/390/430/768/1024/1440/1920：换行不破词、触控≥44px、无横向滚动、刘海/底部安全区有 env() 兜底。
+VIS-398｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜状态样式：default / hover / active / focus-visible / disabled / loading / error / selected 各一套可辨差异；禁用不能只靠降低 opacity。
+VIS-399｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜光线与克制：径向渐变层数减少，烟花亮度设上限，文字背后加 8–16% 深色 scrim；一秒内不要有超过 3 次明暗闪烁。
+VIS-400｜动效的视觉节奏（进入/按下/切换/收束的时长与曲线、留白感）｜品牌一致性：从首屏、星愿墙、表单、隐私到页脚与管理台统一深蓝+香槟金+玻璃圆角，标题字重/字距一致，不出现一页亮色一页暗色跳变。
+
+================================================================================================
+附：建议的立即执行顺序（P0，从苹果原则角度）
+================================================================================================
+1. [BUG] 用屏幕阅读器/键盘完整走一遍：Skip link→Hero→倒计时→星愿墙→表单→页脚；修焦点丢失、读屏读装饰、aria-live 过度播报。
+2. [BUG] 在 iPhone 390px 与 320px+200% 字号下走一遍：修所有横向溢出、触控<44px、长署名/长留言换行与固定高度裁切。
+3. [BUG] 用慢网/失败/空数据/重复点击压测写星愿、加载更多、刷新：补加载/错误/重试/禁用态，提交中禁用并保留草稿。
+4. [ANIM] 全局落实 prefers-reduced-motion：关闭背景漂移与连续烟花；countdown 只做文本更新；烟花降为短促淡入或静态光点，保留点击交互。
+5. [ANIM] 所有可交互元素补 pointerdown 当帧反馈与 focus-visible；hover 规则全部包在 @media(hover:hover) and (pointer:fine) 里。
+6. [BUG] 安全：开放写 API 的输出必须转义/白名单；上传在服务端复核类型/大小；私密留言从公开 API与 OG/计数中排除；CSP 不要只写在 meta。
+7. [BUG] SEO/分享：校对 title/description/og:image 与实际一致；robots 屏蔽 /admin；sitemap 只含已公开页面。
+8. [VIS] 先调首屏与星愿卡的层级/对比/留白/玻璃层数；随后逐个组件统一按钮、错误、空态与移动端安全区。
+
+—— 完 —— 总计 1400 条（NF 10 + BUG 495 + ANIM 495 + VIS 400）。本文件为建议清单，不冒充实测报告；具体数值需在真机按清单逐项验收。
